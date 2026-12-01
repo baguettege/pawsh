@@ -1,0 +1,12 @@
+[package]
+name = "pawsh"
+version = "0.1.0"
+edition = "2024"
+description = "A cat-themed idle clicker for your shell"
+license-file = "LICENSE"
+repository = "https://github.com/baguettege/pawsh"
+readme = "README.md"
+keywords = ["game", "tui", "terminal", "idle", "clicker"]
+categories = ["games", "command-line-utilities"]
+
+[dependencies]
