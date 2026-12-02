@@ -4,4 +4,6 @@
 #![warn(rust_2018_idioms)]
 #![warn(clippy::pedantic)]
 
+mod fs;
+
 fn main() {}
