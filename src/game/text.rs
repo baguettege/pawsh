@@ -157,3 +157,36 @@ impl FromStr for Line {
 pub(crate) struct ParseLineError {
     pub character: char,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Name, ParseNameError, Description, ParseDescriptionError, Line, ParseLineError};
+
+    #[test]
+    fn name_rejects_blank() {
+        for s in ["", " "] {
+            assert_eq!(s.parse::<Name>(), Err(ParseNameError::Blank));
+        }
+    }
+
+    #[test]
+    fn name_rejects_surrounding_whitespace() {
+        for s in [" kitten", "kitten ", " kitten "] {
+            assert_eq!(s.parse::<Name>(), Err(ParseNameError::SurroundingWhitespace));
+        }
+    }
+
+    #[test]
+    fn description_rejects_blank_first_line() {
+        for s in ["", " ", "\nrest"] {
+            assert_eq!(s.parse::<Description>(), Err(ParseDescriptionError::BlankFirstLine));
+        }
+    }
+
+    #[test]
+    fn line_rejects_control_characters() {
+        for c in ['\n', '\t'] {
+            assert_eq!(c.to_string().parse::<Line>(), Err(ParseLineError { character: c }));
+        }
+    }
+}
