@@ -5,5 +5,6 @@
 #![warn(clippy::pedantic)]
 
 mod fs;
+mod game;
 
 fn main() {}
