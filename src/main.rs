@@ -4,7 +4,15 @@
 #![warn(rust_2018_idioms)]
 #![warn(clippy::pedantic)]
 
+mod cli;
 mod fs;
 mod game;
 
-fn main() {}
+use self::cli::Cli;
+use miette::Result;
+use clap::Parser as _;
+
+fn main() -> Result<()> {
+    let _ = Cli::parse();
+    Ok(())
+}
