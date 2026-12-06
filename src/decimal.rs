@@ -52,3 +52,56 @@ impl Decimal {
         self.exponent
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Decimal;
+
+    #[test]
+    #[should_panic = "expected finite mantissa"]
+    fn rejects_nan() {
+        let _ = Decimal::new(f64::NAN, 1);
+    }
+
+    #[test]
+    #[should_panic = "expected finite mantissa"]
+    fn rejects_infinity() {
+        let _ = Decimal::new(f64::INFINITY, 1);
+    }
+
+    #[test]
+    #[should_panic = "expected finite mantissa"]
+    fn rejects_negative_infinity() {
+        let _ = Decimal::new(f64::NEG_INFINITY, 1);
+    }
+
+    #[test]
+    #[should_panic = "expected non-negative mantissa"]
+    fn rejects_negative() {
+        let _ = Decimal::new(-1.0, 1);
+    }
+
+    #[test]
+    #[should_panic = "zero mantissa requires zero exponent"]
+    fn rejects_zero_with_nonzero_exponent() {
+        let _ = Decimal::new(0.0, 1);
+    }
+
+    #[test]
+    #[should_panic = "expected mantissa in range `1.0..10.0`"]
+    fn rejects_below_one() {
+        let _ = Decimal::new(0.5, 1);
+    }
+
+    #[test]
+    #[should_panic = "expected mantissa in range `1.0..10.0`"]
+    fn rejects_ten() {
+        let _ = Decimal::new(10.0, 1);
+    }
+
+    #[test]
+    #[should_panic = "expected mantissa in range `1.0..10.0`"]
+    fn rejects_above_ten() {
+        let _ = Decimal::new(15.0, 1);
+    }
+}
