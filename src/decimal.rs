@@ -1,3 +1,5 @@
+mod cmp;
+
 /// A non-negative, finite number stored as `mantissa × 10^exponent`.
 /// 
 /// The value is either zero (both mantissa and exponent are zero), or
