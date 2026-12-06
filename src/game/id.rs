@@ -132,3 +132,30 @@ pub(crate) enum ParsePartError {
     )]
     InvalidChar(char),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Id, ParseError, Part, ParsePartError};
+
+    #[test]
+    fn id_rejects_missing_colon() {
+        for s in ["", "pawsh", "pawsh-kitten"] {
+            assert_eq!(s.parse::<Id>(), Err(ParseError::MissingColon));
+        }
+    }
+
+    #[test]
+    fn part_rejects_empty() {
+        assert_eq!("".parse::<Part>(), Err(ParsePartError::Empty));
+    }
+
+    #[test]
+    fn part_rejects_invalid_characters() {
+        for c in ['A', ' ', '_', ':', 'é', '\n'] {
+            assert_eq!(
+                format!("pawsh-{c}").parse::<Part>(),
+                Err(ParsePartError::InvalidChar(c)),
+            );
+        }
+    }
+}
