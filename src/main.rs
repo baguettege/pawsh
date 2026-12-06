@@ -6,6 +6,7 @@
 
 mod cli;
 mod fs;
+mod decimal;
 mod game;
 
 use self::cli::Cli;
