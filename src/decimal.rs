@@ -43,16 +43,6 @@ impl Decimal {
 
         Self { mantissa, exponent }
     }
-
-    #[must_use]
-    pub fn mantissa(&self) -> f64 {
-        self.mantissa
-    }
-
-    #[must_use]
-    pub fn exponent(&self) -> i64 {
-        self.exponent
-    }
 }
 
 #[cfg(test)]
