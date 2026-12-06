@@ -3,7 +3,7 @@ use thiserror::Error;
 use miette::Diagnostic;
 use serde_with::{SerializeDisplay, DeserializeFromStr};
 
-/// A single-line, non-blank name with no surrounding whitespace.
+/// A single-line, non-blank name with no surrounding whitespace or control characters.
 #[derive(Debug, Clone, PartialEq, Eq, SerializeDisplay, DeserializeFromStr)]
 pub(crate) struct Name {
     line: Line,
@@ -49,7 +49,7 @@ pub(crate) enum ParseNameError {
     Line(#[from] ParseLineError),
 }
 
-/// One or more lines of text.
+/// One or more lines of text, with no control characters.
 /// 
 /// The first line must not be blank. The remaining lines may be empty or
 /// whitespace-only.
