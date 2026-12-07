@@ -1,4 +1,5 @@
 mod cmp;
+mod arith;
 
 /// A non-negative, finite number stored as `mantissa × 10^exponent`.
 /// 
