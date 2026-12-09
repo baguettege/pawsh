@@ -1,5 +1,5 @@
 use super::Decimal;
-use std::{ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign}, iter::Sum};
+use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign};
 
 impl Add for Decimal {
     type Output = Self;
@@ -17,9 +17,9 @@ impl Add for Decimal {
             (rhs, self)
         };
 
-        let mantissa = bigger.mantissa + rescaled_mantissa(smaller, bigger.exponent);
-        let exponent = i128::from(bigger.exponent);
-        saturating_normalize(mantissa, exponent)
+        let gap = bigger.exponent.abs_diff(smaller.exponent);
+        let mantissa = bigger.mantissa + smaller.mantissa / pow10(gap);
+        Self::new(mantissa, bigger.exponent)
     }
 }
 
@@ -41,9 +41,9 @@ impl Sub for Decimal {
             return self;
         }
 
-        let mantissa = self.mantissa - rescaled_mantissa(rhs, self.exponent);
-        let exponent = i128::from(self.exponent);
-        saturating_normalize(mantissa, exponent)
+        let gap = self.exponent.abs_diff(rhs.exponent);
+        let mantissa = self.mantissa - rhs.mantissa / pow10(gap);
+        Self::new(mantissa, self.exponent)
     }
 }
 
@@ -63,7 +63,12 @@ impl Mul for Decimal {
 
         let mantissa = self.mantissa * rhs.mantissa;
         let exponent = i128::from(self.exponent) + i128::from(rhs.exponent);
-        saturating_normalize(mantissa, exponent)
+        
+        match i64::try_from(exponent) {
+            Ok(exponent) => Decimal::new(mantissa, exponent),
+            Err(_) if exponent.is_positive() => Decimal::MAX,
+            Err(_) => Decimal::ZERO,
+        }
     }
 }
 
@@ -73,66 +78,24 @@ impl MulAssign for Decimal {
     }
 }
 
-impl Sum for Decimal {
-    fn sum<I: Iterator<Item = Self>>(iter: I) -> Self {
-        iter.fold(Self::ZERO, Add::add)
-    }
-}
-
-/// Creates a new [`Decimal`] equal to `mantissa × 10^exponent`.
+/// Returns `10^n` as an [`f64`].
 /// 
-/// The result saturates to the range of [`Decimal`].
+/// Computed by repeated squaring, so the result is deterministic across
+/// platforms (unlike [`f64::powi`]).
 /// 
-/// # Panics
-/// 
-/// Panics if `mantissa` is non-finite or negative.
-#[must_use]
-#[track_caller]
-fn saturating_normalize(mut mantissa: f64, mut exponent: i128) -> Decimal {
-    assert!(mantissa.is_finite(), "expected finite mantissa, found {mantissa}");
-    assert!(mantissa >= 0.0, "expected non-negative mantissa, found {mantissa}");
+/// Returns [`f64::INFINITY`] once the result exceeds [`f64::MAX`].
+fn pow10(mut n: u64) -> f64 {
+    let mut base = 10.0;
+    let mut result = 1.0;
 
-    if mantissa == 0.0 {
-        return Decimal::ZERO;
+    while n > 0 {
+        if n & 1 == 1 {
+            result *= base;
+        }
+
+        base *= base;
+        n >>= 1;
     }
 
-    while mantissa >= 10.0 {
-        mantissa /= 10.0;
-        exponent += 1;
-    }
-
-    while mantissa < 1.0 {
-        mantissa *= 10.0;
-        exponent -= 1;
-    }
-
-    match i64::try_from(exponent) {
-        Ok(exponent) => Decimal::new(mantissa, exponent),
-        Err(_) if exponent.is_positive() => Decimal::MAX,
-        Err(_) => Decimal::ZERO,
-    }
-}
-
-/// Returns `value`'s mantissa rescaled to `exponent`.
-/// 
-/// # Panics
-/// 
-/// Panics if `value`'s exponent is greater than `exponent`.
-#[must_use]
-#[track_caller]
-fn rescaled_mantissa(value: Decimal, exponent: i64) -> f64 {
-    assert!(
-        value.exponent <= exponent,
-        "expected `value.exponent` ({}) to be at most `exponent` ({})",
-        value.exponent,
-        exponent,
-    );
-
-    if value == Decimal::ZERO {
-        return 0.0;
-    }
-
-    // `10^i32::MAX` is already `inf`, so clamping can't change the result.
-    let gap = i32::try_from(exponent.abs_diff(value.exponent)).unwrap_or(i32::MAX);
-    value.mantissa / 10f64.powi(gap)
+    result
 }

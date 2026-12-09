@@ -5,6 +5,9 @@ mod arith;
 /// 
 /// The value is either zero (both mantissa and exponent are zero), or
 /// `mantissa` is in `1.0..10.0`. Precision is that of an [`f64`] mantissa.
+/// 
+/// All arithmetic saturates to the range [`ZERO`](Self::ZERO)..=[`MAX`](Self::MAX)
+/// instead of overflowing.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Decimal {
     mantissa: f64,
@@ -30,7 +33,7 @@ impl Decimal {
     /// (or 0.0 if the value is zero).
     /// 
     /// If the value is too large or too small to represent, it saturates to
-    /// [`MAX`](Decimal::MAX) or [`ZERO`](Decimal::ZERO) respectively.
+    /// [`MAX`](Self::MAX) or [`ZERO`](Self::ZERO) respectively.
     /// 
     /// # Panics
     /// 
