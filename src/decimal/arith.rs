@@ -99,3 +99,28 @@ fn pow10(mut n: u64) -> f64 {
 
     result
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Decimal;
+
+    #[test]
+    fn add_saturates_at_max() {
+        assert_eq!(Decimal::MAX + Decimal::MAX, Decimal::MAX);
+    }
+
+    #[test]
+    fn sub_saturates_at_zero() {
+        assert_eq!(Decimal::new(1.0, 0) - Decimal::new(2.0, 0), Decimal::ZERO);
+    }
+
+    #[test]
+    fn mul_saturates_at_zero() {
+        assert_eq!(Decimal::new(1.0, i64::MIN) * Decimal::new(1.0, -1), Decimal::ZERO);
+    }
+
+    #[test]
+    fn mul_saturates_at_max() {
+        assert_eq!(Decimal::MAX * Decimal::new(2.0, 0), Decimal::MAX);
+    }
+}
