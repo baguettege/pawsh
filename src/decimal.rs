@@ -110,6 +110,12 @@ mod tests {
     }
 
     #[test]
+    fn saturates() {
+        assert_eq!(Decimal::new(10.0, i64::MAX), Decimal::MAX);
+        assert_eq!(Decimal::new(0.1, i64::MIN), Decimal::ZERO);
+    }
+
+    #[test]
     fn normalizes() {
         let decimal = Decimal::new(115.0, -2);
         assert_eq!(decimal.mantissa, 1.15);
