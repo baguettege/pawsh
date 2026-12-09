@@ -13,34 +13,49 @@ pub(crate) struct Decimal {
 
 impl Decimal {
     /// The smallest value that can be represented.
-    pub const ZERO: Self = Self::new(0.0, 0);
+    pub const ZERO: Self = Self {
+        mantissa: 0.0,
+        exponent: 0,
+    };
 
     /// The largest value that can be represented.
-    pub const MAX: Self = Self::new(10f64.next_down(), i64::MAX);
+    pub const MAX: Self = Self {
+        mantissa: 10f64.next_down(),
+        exponent: i64::MAX,
+    };
 
     /// Creates a value equal to `mantissa × 10^exponent`.
     /// 
     /// # Panics
     /// 
-    /// Panics if `mantissa` is:
-    /// - not finite or is negative
-    /// - nonzero and outside `1.0..10.0`
-    /// - zero and `exponent` is not zero
+    /// Panics if `mantissa` is not finite or is negative.
     #[must_use]
     #[track_caller]
-    pub const fn new(mantissa: f64, exponent: i64) -> Self {
+    pub const fn new(mut mantissa: f64, mut exponent: i64) -> Self {
         assert!(mantissa.is_finite(), "expected finite mantissa");
         assert!(mantissa >= 0.0, "expected non-negative mantissa");
 
         if mantissa == 0.0 {
-            assert!(exponent == 0, "zero mantissa requires zero exponent");
             return Self { mantissa: 0.0, exponent: 0 };
         }
 
-        assert!(
-            mantissa >= 1.0 && mantissa < 10.0,
-            "expected mantissa in range `1.0..10.0`",
-        );
+        while mantissa >= 10.0 {
+            mantissa /= 10.0;
+            
+            match exponent.checked_add(1) {
+                None => return Self::MAX,
+                Some(exp) => exponent = exp,
+            }
+        }
+
+        while mantissa < 1.0 {
+            mantissa *= 10.0;
+            
+            match exponent.checked_sub(1) {
+                None => return Self::ZERO,
+                Some(exp) => exponent = exp,
+            }
+        }
 
         Self { mantissa, exponent }
     }
@@ -75,26 +90,9 @@ mod tests {
     }
 
     #[test]
-    #[should_panic = "zero mantissa requires zero exponent"]
-    fn rejects_zero_with_nonzero_exponent() {
-        let _ = Decimal::new(0.0, 1);
-    }
-
-    #[test]
-    #[should_panic = "expected mantissa in range `1.0..10.0`"]
-    fn rejects_below_one() {
-        let _ = Decimal::new(0.5, 1);
-    }
-
-    #[test]
-    #[should_panic = "expected mantissa in range `1.0..10.0`"]
-    fn rejects_ten() {
-        let _ = Decimal::new(10.0, 1);
-    }
-
-    #[test]
-    #[should_panic = "expected mantissa in range `1.0..10.0`"]
-    fn rejects_above_ten() {
-        let _ = Decimal::new(15.0, 1);
+    fn normalizes() {
+        let decimal = Decimal::new(115.0, -2);
+        assert_eq!(decimal.mantissa, 1.15);
+        assert_eq!(decimal.exponent, 0);
     }
 }
