@@ -26,6 +26,12 @@ impl Decimal {
 
     /// Creates a value equal to `mantissa × 10^exponent`.
     /// 
+    /// The result is normalized so that its stored mantissa is in `1.0..10.0`
+    /// (or 0.0 if the value is zero).
+    /// 
+    /// If the value is too large or too small to represent, it saturates to
+    /// [`MAX`](Decimal::MAX) or [`ZERO`](Decimal::ZERO) respectively.
+    /// 
     /// # Panics
     /// 
     /// Panics if `mantissa` is not finite or is negative.
@@ -60,6 +66,7 @@ impl Decimal {
         Self { mantissa, exponent }
     }
 
+    /// Returns the mantissa, which is in `1.0..10.0`, or `0.0` if the value is zero.
     #[must_use]
     pub fn mantissa(&self) -> f64 {
         self.mantissa
