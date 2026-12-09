@@ -82,3 +82,31 @@ pub(crate) enum ParseError {
     #[diagnostic(code(decimal::invalid_exponent))]
     InvalidExponent(#[from] ParseIntError),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Decimal, ParseError};
+
+    #[test]
+    fn rejects_negative() {
+        assert_eq!("-1".parse::<Decimal>(), Err(ParseError::InvalidChar('-')));
+    }
+
+    #[test]
+    fn rejects_plus_sign() {
+        assert_eq!("+1".parse::<Decimal>(), Err(ParseError::InvalidChar('+')));
+        assert_eq!("1e+6".parse::<Decimal>(), Err(ParseError::InvalidChar('+')));
+    }
+
+    #[test]
+    fn rejects_non_finite() {
+        assert_eq!("nan".parse::<Decimal>(), Err(ParseError::InvalidChar('n')));
+        assert_eq!("inf".parse::<Decimal>(), Err(ParseError::InvalidChar('i')));
+        assert_eq!("-inf".parse::<Decimal>(), Err(ParseError::InvalidChar('-')));
+    }
+
+    #[test]
+    fn rejects_uppercase_e() {
+        assert_eq!("1E5".parse::<Decimal>(), Err(ParseError::InvalidChar('E')));
+    }
+}
