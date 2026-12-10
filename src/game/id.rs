@@ -1,6 +1,7 @@
 use std::{fmt::{self, Formatter, Display}, str::FromStr};
 use thiserror::Error;
 use miette::Diagnostic;
+use serde::{Serialize, Deserialize};
 use serde_with::{SerializeDisplay, DeserializeFromStr};
 
 /// A namespaced identifier such as `pawsh:kitten`.
@@ -48,7 +49,8 @@ pub(crate) enum ParseError {
 }
 
 /// The `pawsh` part of `pawsh:kitten`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, SerializeDisplay, DeserializeFromStr)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
 pub(crate) struct Namespace(Part);
 
 impl Display for Namespace {
@@ -66,7 +68,8 @@ impl FromStr for Namespace {
 }
 
 /// The `kitten` part of `pawsh:kitten`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, SerializeDisplay, DeserializeFromStr)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
 pub(crate) struct Path(Part);
 
 impl Display for Path {
