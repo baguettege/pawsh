@@ -1,6 +1,7 @@
 mod cmp;
 mod arith;
 mod from_str;
+mod display;
 
 /// A non-negative, finite number stored as `mantissa × 10^exponent`.
 /// 
