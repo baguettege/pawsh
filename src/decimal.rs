@@ -3,6 +3,8 @@ mod arith;
 mod from_str;
 mod display;
 
+use serde_with::{SerializeDisplay, DeserializeFromStr};
+
 /// A non-negative, finite number stored as `mantissa × 10^exponent`.
 /// 
 /// The value is either zero (both mantissa and exponent are zero), or
@@ -10,7 +12,7 @@ mod display;
 /// 
 /// All arithmetic saturates to the range [`ZERO`](Self::ZERO)..=[`MAX`](Self::MAX)
 /// instead of overflowing.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, SerializeDisplay, DeserializeFromStr)]
 pub(crate) struct Decimal {
     mantissa: f64,
     exponent: i64,
