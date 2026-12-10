@@ -125,4 +125,17 @@ mod tests {
         assert_eq!(decimal.mantissa, 1.15);
         assert_eq!(decimal.exponent, 0);
     }
+
+    #[test]
+    fn display_from_str_round_trips() {
+        for decimal in [
+            Decimal::ZERO,
+            Decimal::MAX,
+            Decimal::new(1.0, 0),
+            Decimal::new(1.5, 3),
+            Decimal::new(2.5, -7),
+        ] {
+            assert_eq!(decimal.to_string().parse::<Decimal>().unwrap(), decimal);
+        }
+    }
 }
