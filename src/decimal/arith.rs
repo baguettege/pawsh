@@ -1,6 +1,14 @@
 use super::Decimal;
 use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign};
 
+impl Decimal {
+    /// Computes `self^n`.
+    #[must_use]
+    pub fn powu(self, n: u32) -> Self {
+        pow(self, u64::from(n), Self::new(1.0, 0))
+    }
+}
+
 impl Add for Decimal {
     type Output = Self;
 
@@ -80,21 +88,27 @@ impl MulAssign for Decimal {
 
 /// Returns `10^n` as an [`f64`].
 /// 
-/// Computed by repeated squaring, so the result is deterministic across
-/// platforms (unlike [`f64::powi`]).
-/// 
 /// Returns [`f64::INFINITY`] once the result exceeds [`f64::MAX`].
-fn pow10(mut n: u64) -> f64 {
-    let mut base = 10.0;
-    let mut result = 1.0;
+fn pow10(n: u64) -> f64 {
+    pow(10.0, n, 1.0)
+}
 
-    while n > 0 {
-        if n & 1 == 1 {
-            result *= base;
+/// Returns `base^exponent` using repeated squaring.
+/// 
+/// `one` must be the multiplicative identity of `T`.
+fn pow<T>(mut base: T, mut exponent: u64, one: T) -> T
+where
+    T: Copy + Mul<Output = T>,
+{
+    let mut result = one;
+
+    while exponent > 0 {
+        if exponent & 1 == 1 {
+            result = result * base;
         }
 
-        base *= base;
-        n >>= 1;
+        base = base * base;
+        exponent >>= 1;
     }
 
     result
@@ -103,6 +117,11 @@ fn pow10(mut n: u64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::Decimal;
+
+    #[test]
+    fn powu_saturates_at_max() {
+        assert_eq!(Decimal::MAX.powu(2), Decimal::MAX);
+    }
 
     #[test]
     fn add_saturates_at_max() {
