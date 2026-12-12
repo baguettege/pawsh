@@ -1,7 +1,6 @@
 use super::Decimal;
 use std::{str::FromStr, num::IntErrorKind};
 use thiserror::Error;
-use miette::Diagnostic;
 
 impl FromStr for Decimal {
     type Err = ParseError;
@@ -69,67 +68,42 @@ fn parse_exponent(s: &str) -> Result<i64, ParseError> {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
+#[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ParseError {
     #[error("expected {{significand}}e{{exponent}}")]
-    #[diagnostic(
-        code(decimal::missing_e),
-        help("separate the significand and exponent with 'e', e.g. `1.25e5`"),
-    )]
     MissingE,
 
     #[error("character {0:?} is not allowed")]
-    #[diagnostic(
-        code(decimal::invalid_char),
-        help("numbers look like `1.25e-3`"),
-    )]
     InvalidChar(char),
 
     #[error(transparent)]
-    #[diagnostic(transparent)]
     Significand(#[from] SignificandError),
 
     #[error(transparent)]
-    #[diagnostic(transparent)]
     Exponent(#[from] ExponentError),
 }
 
-#[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
+#[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum SignificandError {
     #[error("significand has more than one decimal point")]
-    #[diagnostic(code(decimal::significand::multiple_points))]
     MultiplePoints,
 
     #[error("expected at least one digit in the significand")]
-    #[diagnostic(code(decimal::significand::no_digits))]
     NoDigits,
 
     #[error("significand is too large to parse")]
-    #[diagnostic(
-        code(decimal::significand::too_large),
-        help("use a smaller significand and larger exponent"),
-    )]
     TooLarge,
 }
 
-#[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
+#[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ExponentError {
     #[error("expected at least one digit in the exponent")]
-    #[diagnostic(code(decimal::exponent::no_digits))]
     NoDigits,
 
     #[error("exponent is too large to parse")]
-    #[diagnostic(
-        code(decimal::exponent::too_large),
-        help("the maximum exponent is 9223372036854775807"),
-    )]
     TooLarge,
 
     #[error("exponent is too small to parse")]
-    #[diagnostic(
-        code(decimal::exponent::too_small),
-        help("the minimum exponent is -9223372036854775808"),
-    )]
     TooSmall,
 }
 

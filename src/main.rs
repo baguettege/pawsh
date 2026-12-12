@@ -10,10 +10,11 @@ mod decimal;
 mod game;
 
 use self::cli::Cli;
-use miette::Result;
+use color_eyre::Result;
 use clap::Parser as _;
 
 fn main() -> Result<()> {
+    color_eyre::install()?;
     let _ = Cli::parse();
     Ok(())
 }

@@ -1,6 +1,5 @@
 use std::{io::{self, Write as _}, path::{Path, PathBuf}};
 use thiserror::Error;
-use miette::{NamedSource, SourceSpan, Diagnostic};
 use serde::{Serialize, de::DeserializeOwned};
 use tempfile::NamedTempFile;
 
@@ -10,12 +9,7 @@ where
     P: AsRef<Path>,
     T: DeserializeOwned,
 {
-    fn inner<T: DeserializeOwned>(path: &Path) -> Result<T, ReadErrorKind> {
-        let s = std::fs::read_to_string(path)?;
-        Ok(serde_json::from_str(&s)?)
-    }
-
-    read(path, inner)
+    read(path.as_ref(), |s| Ok(serde_json::from_str(s)?))
 }
 
 /// Reads the file at `path` and deserializes it as TOML.
@@ -24,29 +18,17 @@ where
     P: AsRef<Path>,
     T: DeserializeOwned,
 {
-    fn inner<T: DeserializeOwned>(path: &Path) -> Result<T, ReadErrorKind> {
-        let s = std::fs::read_to_string(path)?;
-
-        let error = match toml::from_str(&s) {
-            Ok(value) => return Ok(value),
-            Err(e) => e,
-        };
-
-        let span = error.span().map(SourceSpan::from);
-        let src = NamedSource::new(path.display().to_string(), s);
-        Err(Box::new(ReadTomlError { error, src, span }).into())
-    }
-
-    read(path, inner)
+    read(path.as_ref(), |s| Ok(toml::from_str(s)?))
 }
 
-fn read<P, T, F>(path: P, f: F) -> Result<T, ReadError>
+fn read<T, F>(path: &Path, parse: F) -> Result<T, ReadError>
 where
-    P: AsRef<Path>,
-    F: FnOnce(&Path) -> Result<T, ReadErrorKind>,
+    F: FnOnce(&str) -> Result<T, ReadErrorKind>,
 {
-    let path = path.as_ref();
-    f(path).map_err(|kind| ReadError { kind, path: path.to_owned() })
+    std::fs::read_to_string(path)
+        .map_err(ReadErrorKind::from)
+        .and_then(|s| parse(&s))
+        .map_err(|kind| ReadError { kind, path: path.to_owned() })
 }
 
 /// Serializes `value` as JSON and writes it to `path`, replacing any existing file.
@@ -55,29 +37,16 @@ where
     P: AsRef<Path>,
     T: Serialize,
 {
-    use serde_json::{Serializer, ser::PrettyFormatter};
-
-    fn inner<T: Serialize>(path: &Path, value: &T) -> Result<(), WriteErrorKind> {
-        let mut buf = Vec::new();
-
-        let formatter = PrettyFormatter::with_indent(b"    ");
-        let mut serializer = Serializer::with_formatter(&mut buf, formatter);
-        value.serialize(&mut serializer)?;
-
-        write_atomic(path, &buf)?;
-        Ok(())
-    }
-
-    write(path, value, inner)
+    write(path.as_ref(), value, |value| Ok(serde_json::to_string_pretty(value)?))
 }
 
-fn write<P, T, F>(path: P, value: &T, f: F) -> Result<(), WriteError>
+fn write<T, F>(path: &Path, value: &T, to_string: F) -> Result<(), WriteError>
 where
-    P: AsRef<Path>,
-    F: FnOnce(&Path, &T) -> Result<(), WriteErrorKind>,
+    F: FnOnce(&T) -> Result<String, WriteErrorKind>,
 {
-    let path = path.as_ref();
-    f(path, value).map_err(|kind| WriteError { kind, path: path.to_owned() })
+    to_string(value)
+        .and_then(|s| Ok(write_atomic(path, s.as_bytes())?))
+        .map_err(|kind| WriteError { kind, path: path.to_owned() })
 }
 
 fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
@@ -94,61 +63,39 @@ fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
     Ok(())
 }
 
-#[derive(Debug, Error, Diagnostic)]
+#[derive(Debug, Error)]
 #[error("failed to read `{path}`")]
 pub(crate) struct ReadError {
     #[source]
-    #[diagnostic_source]
     pub kind: ReadErrorKind,
     pub path: PathBuf,
 }
 
-#[derive(Debug, Error, Diagnostic)]
+#[derive(Debug, Error)]
 pub(crate) enum ReadErrorKind {
     #[error(transparent)]
-    #[diagnostic(code(fs::read::io))]
     Io(#[from] io::Error),
 
-    // Boxed to keep the enum small.
-    #[error(transparent)]
-    #[diagnostic(transparent)]
-    Toml(#[from] Box<ReadTomlError>),
+    #[error("invalid TOML")]
+    Toml(#[from] toml::de::Error),
 
     #[error("invalid JSON")]
-    #[diagnostic(code(fs::read::json))]
     Json(#[from] serde_json::Error),
 }
 
-#[derive(Debug, Error, Diagnostic)]
-#[error("invalid TOML")]
-#[diagnostic(code(fs::read::toml))]
-pub(crate) struct ReadTomlError {
-    #[source]
-    pub error: toml::de::Error,
-
-    #[source_code]
-    pub src: NamedSource<String>,
-
-    #[label("{}", .error.message())]
-    pub span: Option<SourceSpan>,
-}
-
-#[derive(Debug, Error, Diagnostic)]
+#[derive(Debug, Error)]
 #[error("failed to write `{path}`")]
 pub(crate) struct WriteError {
     #[source]
-    #[diagnostic_source]
     pub kind: WriteErrorKind,
     pub path: PathBuf,
 }
 
-#[derive(Debug, Error, Diagnostic)]
+#[derive(Debug, Error)]
 pub(crate) enum WriteErrorKind {
     #[error(transparent)]
-    #[diagnostic(code(fs::write::io))]
     Io(#[from] io::Error),
 
     #[error(transparent)]
-    #[diagnostic(code(fs::write::json))]
     Json(#[from] serde_json::Error),
 }

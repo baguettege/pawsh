@@ -1,6 +1,5 @@
 use std::{fmt::{self, Formatter, Display}, str::FromStr};
 use thiserror::Error;
-use miette::Diagnostic;
 use serde::{Serialize, Deserialize};
 use serde_with::{SerializeDisplay, DeserializeFromStr};
 
@@ -34,17 +33,12 @@ impl FromStr for Id {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
+#[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ParseError {
-    #[error("expected `namespace:path`")]
-    #[diagnostic(
-        code(id::missing_colon),
-        help("separate the namespace and path with ':'"),
-    )]
+    #[error("expected {{namespace}}:{{path}}")]
     MissingColon,
 
     #[error(transparent)]
-    #[diagnostic(transparent)]
     Part(#[from] ParsePartError),
 }
 
@@ -122,17 +116,12 @@ impl FromStr for Part {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
+#[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ParsePartError {
     #[error("namespace and path must both be non-empty")]
-    #[diagnostic(code(id::empty))]
     Empty,
 
-    #[error("character {0:?} is not allowed")]
-    #[diagnostic(
-        code(id::invalid_char),
-        help("allowed characters are lowercase ASCII letters, digits, and '-'"),
-    )]
+    #[error("character {0:?} is not allowed, expected a-z, 0-9, or '-'")]
     InvalidChar(char),
 }
 

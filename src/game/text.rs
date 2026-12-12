@@ -1,6 +1,5 @@
 use std::{fmt::{self, Formatter, Display}, str::FromStr};
 use thiserror::Error;
-use miette::Diagnostic;
 use serde_with::{SerializeDisplay, DeserializeFromStr};
 
 /// A single-line, non-blank name with no surrounding whitespace or control characters.
@@ -34,18 +33,15 @@ impl FromStr for Name {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
+#[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ParseNameError {
     #[error("name must not be blank")]
-    #[diagnostic(code(name::blank))]
     Blank,
 
     #[error("name must not have surrounding whitespace")]
-    #[diagnostic(code(name::surrounding_whitespace))]
     SurroundingWhitespace,
 
     #[error(transparent)]
-    #[diagnostic(transparent)]
     Line(#[from] ParseLineError),
 }
 
@@ -111,14 +107,12 @@ impl Display for FirstLine<'_> {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
+#[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ParseDescriptionError {
     #[error("first line of description must not be blank")]
-    #[diagnostic(code(description::blank_first_line))]
     BlankFirstLine,
 
     #[error(transparent)]
-    #[diagnostic(transparent)]
     Line(#[from] ParseLineError),
 }
 
@@ -151,9 +145,8 @@ impl FromStr for Line {
     }
 }
 
-#[derive(Debug, Error, PartialEq, Eq, Diagnostic)]
+#[derive(Debug, Error, PartialEq, Eq)]
 #[error("control character {character:?} is not allowed")]
-#[diagnostic(code(line::control))]
 pub(crate) struct ParseLineError {
     pub character: char,
 }
