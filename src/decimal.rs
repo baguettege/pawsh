@@ -5,55 +5,55 @@ mod display;
 
 use serde_with::{SerializeDisplay, DeserializeFromStr};
 
-/// A non-negative, finite number stored as `mantissa × 10^exponent`.
+/// A non-negative, finite number stored as `significand × 10^exponent`.
 /// 
-/// The value is either zero (both mantissa and exponent are zero), or
-/// `mantissa` is in `1.0..10.0`. Precision is that of an [`f64`] mantissa.
+/// The value is either zero (both significand and exponent are zero), or
+/// `significand` is in `1.0..10.0`. Precision is that of an [`f64`] significand.
 /// 
 /// All arithmetic saturates to the range [`ZERO`](Self::ZERO)..=[`MAX`](Self::MAX)
 /// instead of overflowing.
 #[derive(Debug, Clone, Copy, SerializeDisplay, DeserializeFromStr)]
 pub(crate) struct Decimal {
-    mantissa: f64,
+    significand: f64,
     exponent: i64,
 }
 
 impl Decimal {
-    /// The smallest value that can be represented.
+    /// The smallest value that can be represented, `0e0`.
     pub const ZERO: Self = Self {
-        mantissa: 0.0,
+        significand: 0.0,
         exponent: 0,
     };
 
-    /// The largest value that can be represented.
+    /// The largest value that can be represented,`9.999999999999998e9223372036854775807`.
     pub const MAX: Self = Self {
-        mantissa: 10f64.next_down(),
+        significand: 10f64.next_down(),
         exponent: i64::MAX,
     };
 
-    /// Creates a value equal to `mantissa × 10^exponent`.
+    /// Creates a value equal to `significand × 10^exponent`.
     /// 
-    /// The result is normalized so that its stored mantissa is in `1.0..10.0`
-    /// (or 0.0 if the value is zero).
+    /// The result is normalized so that its stored significand is in `1.0..10.0`
+    /// (or 0.0 if the value is zero), with the exponent adjusted accordingly.
     /// 
     /// If the value is too large or too small to represent, it saturates to
     /// [`MAX`](Self::MAX) or [`ZERO`](Self::ZERO) respectively.
     /// 
     /// # Panics
     /// 
-    /// Panics if `mantissa` is not finite or is negative.
+    /// Panics if `significand` is not finite or is negative.
     #[must_use]
     #[track_caller]
-    pub const fn new(mut mantissa: f64, mut exponent: i64) -> Self {
-        assert!(mantissa.is_finite(), "expected finite mantissa");
-        assert!(mantissa >= 0.0, "expected non-negative mantissa");
+    pub const fn new(mut significand: f64, mut exponent: i64) -> Self {
+        assert!(significand.is_finite(), "expected finite significand");
+        assert!(significand >= 0.0, "expected non-negative significand");
 
-        if mantissa == 0.0 {
-            return Self { mantissa: 0.0, exponent: 0 };
+        if significand == 0.0 {
+            return Self { significand: 0.0, exponent: 0 };
         }
 
-        while mantissa >= 10.0 {
-            mantissa /= 10.0;
+        while significand >= 10.0 {
+            significand /= 10.0;
             
             match exponent.checked_add(1) {
                 None => return Self::MAX,
@@ -61,8 +61,8 @@ impl Decimal {
             }
         }
 
-        while mantissa < 1.0 {
-            mantissa *= 10.0;
+        while significand < 1.0 {
+            significand *= 10.0;
             
             match exponent.checked_sub(1) {
                 None => return Self::ZERO,
@@ -70,13 +70,13 @@ impl Decimal {
             }
         }
 
-        Self { mantissa, exponent }
+        Self { significand: significand, exponent }
     }
 
-    /// Returns the mantissa, which is in `1.0..10.0`, or `0.0` if the value is zero.
+    /// Returns the significand, which is in `1.0..10.0`, or `0.0` if the value is zero.
     #[must_use]
-    pub fn mantissa(&self) -> f64 {
-        self.mantissa
+    pub fn significand(&self) -> f64 {
+        self.significand
     }
 
     #[must_use]
@@ -90,25 +90,25 @@ mod tests {
     use super::Decimal;
 
     #[test]
-    #[should_panic = "expected finite mantissa"]
+    #[should_panic = "expected finite significand"]
     fn rejects_nan() {
         let _ = Decimal::new(f64::NAN, 1);
     }
 
     #[test]
-    #[should_panic = "expected finite mantissa"]
+    #[should_panic = "expected finite significand"]
     fn rejects_infinity() {
         let _ = Decimal::new(f64::INFINITY, 1);
     }
 
     #[test]
-    #[should_panic = "expected finite mantissa"]
+    #[should_panic = "expected finite significand"]
     fn rejects_negative_infinity() {
         let _ = Decimal::new(f64::NEG_INFINITY, 1);
     }
 
     #[test]
-    #[should_panic = "expected non-negative mantissa"]
+    #[should_panic = "expected non-negative significand"]
     fn rejects_negative() {
         let _ = Decimal::new(-1.0, 1);
     }
@@ -122,7 +122,7 @@ mod tests {
     #[test]
     fn normalizes() {
         let decimal = Decimal::new(115.0, -2);
-        assert_eq!(decimal.mantissa, 1.15);
+        assert_eq!(decimal.significand, 1.15);
         assert_eq!(decimal.exponent, 0);
     }
 

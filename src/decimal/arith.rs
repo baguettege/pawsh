@@ -18,8 +18,8 @@ impl Add for Decimal {
         };
 
         let gap = bigger.exponent.abs_diff(smaller.exponent);
-        let mantissa = bigger.mantissa + smaller.mantissa / pow10(gap);
-        Self::new(mantissa, bigger.exponent)
+        let significand = bigger.significand + smaller.significand / pow10(gap);
+        Self::new(significand, bigger.exponent)
     }
 }
 
@@ -42,8 +42,8 @@ impl Sub for Decimal {
         }
 
         let gap = self.exponent.abs_diff(rhs.exponent);
-        let mantissa = self.mantissa - rhs.mantissa / pow10(gap);
-        Self::new(mantissa, self.exponent)
+        let significand = self.significand - rhs.significand / pow10(gap);
+        Self::new(significand, self.exponent)
     }
 }
 
@@ -61,11 +61,11 @@ impl Mul for Decimal {
             return Self::ZERO;
         }
 
-        let mantissa = self.mantissa * rhs.mantissa;
+        let significand = self.significand * rhs.significand;
         let exponent = i128::from(self.exponent) + i128::from(rhs.exponent);
         
         match i64::try_from(exponent) {
-            Ok(exponent) => Decimal::new(mantissa, exponent),
+            Ok(exponent) => Decimal::new(significand, exponent),
             Err(_) if exponent.is_positive() => Decimal::MAX,
             Err(_) => Decimal::ZERO,
         }

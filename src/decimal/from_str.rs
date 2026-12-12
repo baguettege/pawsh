@@ -7,18 +7,18 @@ impl FromStr for Decimal {
     type Err = ParseError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let (mantissa, exponent) = s
+        let (significand, exponent) = s
             .split_once('e')
             .ok_or(ParseError::MissingE)?;
 
-        let mantissa = parse_mantissa(mantissa)?;
+        let significand = parse_significand(significand)?;
         let exponent = parse_exponent(exponent)?;
 
-        Ok(Self::new(mantissa, exponent))
+        Ok(Self::new(significand, exponent))
     }
 }
 
-fn parse_mantissa(s: &str) -> Result<f64, ParseError> {
+fn parse_significand(s: &str) -> Result<f64, ParseError> {
     let mut seen_point = false;
     let mut has_digit = false;
 
@@ -26,24 +26,24 @@ fn parse_mantissa(s: &str) -> Result<f64, ParseError> {
         match c {
             _ if c.is_ascii_digit() => has_digit = true,
             '.' if !seen_point => seen_point = true,
-            '.' => return Err(MantissaError::MultiplePoints.into()),
+            '.' => return Err(SignificandError::MultiplePoints.into()),
             _ => return Err(ParseError::InvalidChar(c)),
         }
     }
 
     if !has_digit {
-        return Err(MantissaError::NoDigits.into());
+        return Err(SignificandError::NoDigits.into());
     }
 
-    let mantissa = s
+    let significand = s
         .parse::<f64>()
-        .expect("mantissa should be ASCII digits with at most one point and at least one digit");
+        .expect("significand should be ASCII digits with at most one point and at least one digit");
 
-    if mantissa.is_infinite() {
-        return Err(MantissaError::TooLarge.into());
+    if significand.is_infinite() {
+        return Err(SignificandError::TooLarge.into());
     }
 
-    Ok(mantissa)
+    Ok(significand)
 }
 
 fn parse_exponent(s: &str) -> Result<i64, ParseError> {
@@ -71,10 +71,10 @@ fn parse_exponent(s: &str) -> Result<i64, ParseError> {
 
 #[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
 pub(crate) enum ParseError {
-    #[error("expected {{mantissa}}e{{exponent}}")]
+    #[error("expected {{significand}}e{{exponent}}")]
     #[diagnostic(
         code(decimal::missing_e),
-        help("separate the mantissa and exponent with 'e', e.g. `1.25e5`"),
+        help("separate the significand and exponent with 'e', e.g. `1.25e5`"),
     )]
     MissingE,
 
@@ -87,7 +87,7 @@ pub(crate) enum ParseError {
 
     #[error(transparent)]
     #[diagnostic(transparent)]
-    Mantissa(#[from] MantissaError),
+    Significand(#[from] SignificandError),
 
     #[error(transparent)]
     #[diagnostic(transparent)]
@@ -95,19 +95,19 @@ pub(crate) enum ParseError {
 }
 
 #[derive(Debug, PartialEq, Eq, Error, Diagnostic)]
-pub(crate) enum MantissaError {
-    #[error("mantissa has more than one decimal point")]
-    #[diagnostic(code(decimal::mantissa::multiple_points))]
+pub(crate) enum SignificandError {
+    #[error("significand has more than one decimal point")]
+    #[diagnostic(code(decimal::significand::multiple_points))]
     MultiplePoints,
 
-    #[error("expected at least one digit in the mantissa")]
-    #[diagnostic(code(decimal::mantissa::no_digits))]
+    #[error("expected at least one digit in the significand")]
+    #[diagnostic(code(decimal::significand::no_digits))]
     NoDigits,
 
-    #[error("mantissa is too large to parse")]
+    #[error("significand is too large to parse")]
     #[diagnostic(
-        code(decimal::mantissa::too_large),
-        help("use a smaller mantissa and larger exponent"),
+        code(decimal::significand::too_large),
+        help("use a smaller significand and larger exponent"),
     )]
     TooLarge,
 }
@@ -135,7 +135,7 @@ pub(crate) enum ExponentError {
 
 #[cfg(test)]
 mod tests {
-    use super::{Decimal, ParseError, MantissaError, ExponentError};
+    use super::{Decimal, ParseError, SignificandError, ExponentError};
 
     #[test]
     fn rejects_missing_e() {
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn rejects_no_digits() {
-        assert_eq!("e0".parse::<Decimal>(), Err(MantissaError::NoDigits.into()));
+        assert_eq!("e0".parse::<Decimal>(), Err(SignificandError::NoDigits.into()));
         assert_eq!("0e".parse::<Decimal>(), Err(ExponentError::NoDigits.into()));
     }
 
