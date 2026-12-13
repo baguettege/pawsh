@@ -7,6 +7,8 @@ pub(super) struct Significand(f64);
 impl Significand {
     /// Creates a new [`Significand`] wrapping `value`.
     /// 
+    /// `-0.0` is normalized to `0.0`.
+    /// 
     /// # Panics
     /// 
     /// Panics if `value` is:
@@ -24,7 +26,7 @@ impl Significand {
             "expected significand of `0.0` or in `1.0..10.0`",
         );
 
-        Self(value)
+        Self(value + 0.0) // Normalize `-0.0` to `0.0`.
     }
 
     #[must_use]
@@ -84,6 +86,11 @@ mod tests {
     #[should_panic = "expected significand of `0.0` or in `1.0..10.0`"]
     fn rejects_between_zero_and_one() {
         let _ = Significand::new(0.5);
+    }
+
+    #[test]
+    fn normalizes_negative_zero() {
+        assert_eq!(Significand::new(-0.0).as_f64(), 0.0);
     }
 
     #[test]
