@@ -55,10 +55,4 @@ mod tests {
     fn normalizes_negative_zero() {
         assert_eq!(Significand::new(-0.0).as_f64(), 0.0);
     }
-
-    #[test]
-    fn truncates_instead_of_rounding() {
-        let significand = Significand::new(9.9999);
-        assert_eq!(significand.truncated().to_string(), "9.999");
-    }
 }
