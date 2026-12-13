@@ -69,3 +69,26 @@ impl Display for Truncated {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Significand;
+
+    #[test]
+    #[should_panic = "expected significand of `0.0` or in `1.0..10.0`"]
+    fn rejects_ten() {
+        let _ = Significand::new(10.0);
+    }
+
+    #[test]
+    #[should_panic = "expected significand of `0.0` or in `1.0..10.0`"]
+    fn rejects_between_zero_and_one() {
+        let _ = Significand::new(0.5);
+    }
+
+    #[test]
+    fn truncates_instead_of_rounding() {
+        let significand = Significand::new(9.9999);
+        assert_eq!(significand.truncated().to_string(), "9.999");
+    }
+}
