@@ -1,0 +1,81 @@
+use super::Significand;
+use std::fmt::{self, Formatter, Display};
+
+impl Significand {
+    /// Returns an adapter that formats `self` using at most 3 decimal places,
+    /// truncating rather than rounding.
+    #[must_use]
+    pub fn truncated(&self) -> Truncated {
+        Truncated { significand: *self }
+    }
+
+    /// Returns an adapter that formats `self` with the decimal point moved
+    /// `places` to the right, truncating to at most 3 decimal places.
+    #[must_use]
+    pub fn shifted(&self, places: usize) -> Shifted {
+        Shifted { significand: *self, places }
+    }
+}
+
+impl Display for Significand {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.as_f64()) // Ignore formatter flags.
+    }
+}
+
+/// See [`Significand::truncated`].
+#[derive(Debug, Clone, Copy)]
+pub(in super::super) struct Truncated {
+    significand: Significand,
+}
+
+impl Display for Truncated {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        if self.significand.as_f64() == 0.0 {
+            return f.write_str("0");
+        }
+
+        let s = self.significand.as_f64().to_string();
+
+        let Some((integer, fraction)) = s.split_once('.') else {
+            return f.write_str(&s);
+        };
+
+        let fraction = fraction[..fraction.len().min(3)].trim_end_matches('0');
+
+        if fraction.is_empty() {
+            f.write_str(integer)
+        } else {
+            write!(f, "{integer}.{fraction}")
+        }
+    }
+}
+
+/// See [`Significand::shifted`].
+#[derive(Debug, Clone, Copy)]
+pub(in super::super) struct Shifted {
+    significand: Significand,
+    places: usize,
+}
+
+impl Display for Shifted {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        if self.significand.as_f64() == 0.0 {
+            return f.write_str("0");
+        }
+
+        let s = self.significand.as_f64().to_string();
+        let (integer, fraction) = s.split_once('.').unwrap_or((s.as_str(), ""));
+
+        let fraction = format!("{fraction:0<width$}", width = self.places);
+        let (moved, rest) = fraction.split_at(self.places);
+
+        write!(f, "{integer}{moved}")?;
+
+        if !rest.is_empty() {
+            write!(f, ".{rest}")?;
+        }
+
+        Ok(())
+    }
+}
