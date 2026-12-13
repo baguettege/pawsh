@@ -3,25 +3,31 @@ mod grouped;
 mod named;
 
 use super::Decimal;
-use std::fmt::{self, Formatter};
+use std::fmt::{self, Formatter, Display};
 use serde::{Serialize, Deserialize};
 
 impl Decimal {
     /// Returns an adapter that formats `self` using the specified notation.
     #[must_use]
-    pub fn display(&self, notation: Notation) -> Display {
-        Display { value: *self, notation }
+    pub fn with_notation(&self, notation: Notation) -> WithNotation {
+        WithNotation { value: *self, notation }
     }
 }
 
-/// See [`Decimal::display`].
+impl Display for Decimal {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(f, "{}e{}", self.significand, self.exponent)
+    }
+}
+
+/// See [`Decimal::with_notation`].
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct Display {
+pub(crate) struct WithNotation {
     value: Decimal,
     notation: Notation,
 }
 
-impl fmt::Display for Display {
+impl Display for WithNotation {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.notation {
             Notation::Scientific => scientific::format(self.value, f),
@@ -31,7 +37,7 @@ impl fmt::Display for Display {
     }
 }
 
-/// How a [`Decimal`] is formatted.
+/// How a [`Decimal`] is formatted with [`Decimal::with_notation`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum Notation {
@@ -40,9 +46,14 @@ pub(crate) enum Notation {
 
     /// Digits grouped by commas, e.g. `1,234,567`.
     /// 
-    /// Values less than `1,000` display decimal places, e.g. `12.34`.
+    /// Values less than `1,000` show decimal places, e.g. `12.34`.
+    /// 
+    /// Falls back to [`Scientific`](Self::Scientific) if the exponent is outside `-6..21`.
     Grouped,
 
     /// A significand and a scale name, e.g. `1.23 sextillion`.
+    /// 
+    /// Falls back to [`Grouped`](Self::Grouped) if the exponent is less than `3`, and
+    /// to [`Scientific`](Self::Scientific) if it is `1000` or above.
     Named,
 }
