@@ -3,15 +3,17 @@ use std::fmt::{self, Formatter, Display};
 
 impl Significand {
     /// Returns an adapter that formats `self` with the decimal point moved
-    /// `places` to the right, truncated to 4 significant digits.
+    /// `places` to the right, or to the left if negative.
+    /// 
+    /// The output is truncated to at most 4 significant digits and 3 decimal places.
     /// 
     /// # Panics
     /// 
-    /// Panics if `places` is not in `0..3`.
+    /// Panics if `places` is not in `-3..3`.
     #[must_use]
     #[track_caller]
-    pub fn shifted(&self, places: usize) -> Shifted {
-        assert!(places < 3, "expected places in `0..3`, found {places}");
+    pub fn shifted(&self, places: i64) -> Shifted {
+        assert!((-3..3).contains(&places), "expected places in `-3..3`, found {places}");
         Shifted { significand: *self, places }
     }
 }
@@ -27,8 +29,8 @@ impl Display for Significand {
 pub(in super::super) struct Shifted {
     significand: Significand,
 
-    /// Always in `0..3`.
-    places: usize,
+    /// Always in `-3..3`.
+    places: i64,
 }
 
 impl Display for Shifted {
@@ -37,19 +39,30 @@ impl Display for Shifted {
             return f.write_str("0");
         }
 
-        let s = self.significand.as_f64().to_string();
-        let (integer, fraction) = s.split_once('.').unwrap_or((s.as_str(), ""));
+        let digits = self
+            .significand
+            .as_f64()
+            .to_string()
+            .replace('.', "");
 
-        let fraction = format!("{fraction:0<width$}", width = self.places);
-        let (moved, rest) = fraction.split_at(self.places);
+        // Zeros needed infront for a left shift.
+        let zeros = usize::try_from(-self.places).unwrap_or(0);
+        // Digits before the point.
+        let point = usize::try_from(self.places).unwrap_or(0) + 1;
 
-        let decimals = 3usize.strict_sub(self.places); // `places` is always in `0..3`.
-        let rest = rest[..rest.len().min(decimals)].trim_end_matches('0');
+        // Pad on the left, then on the right up to the point.
+        let digits = format!("{}{digits}", "0".repeat(zeros));
+        let digits = format!("{digits:0<point$}");
+        let (integer, fraction) = digits.split_at(point);
 
-        write!(f, "{integer}{moved}")?;
+        // 4 significant digits, but never more than 3 decimal places.
+        let decimals = usize::try_from(3 - self.places).unwrap_or(0).min(3);
+        let fraction = fraction[..fraction.len().min(decimals)].trim_end_matches('0');
 
-        if !rest.is_empty() {
-            write!(f, ".{rest}")?;
+        f.write_str(integer)?;
+
+        if !fraction.is_empty() {
+            write!(f, ".{fraction}")?;
         }
 
         Ok(())
@@ -61,17 +74,21 @@ mod tests {
     use super::Significand;
 
     #[test]
-    fn truncates_instead_of_rounding() {
-        assert_eq!(Significand::new(9.9999).shifted(0).to_string(), "9.999");
-    }
-
-    #[test]
     fn truncates_to_four_significant_digits() {
         let significand = Significand::new(9.999999);
 
         assert_eq!(significand.shifted(0).to_string(), "9.999");
         assert_eq!(significand.shifted(1).to_string(), "99.99");
         assert_eq!(significand.shifted(2).to_string(), "999.9");
+    }
+
+    #[test]
+    fn moves_point_left_with_at_most_three_decimal_places() {
+        let significand = Significand::new(9.999999);
+
+        assert_eq!(significand.shifted(-1).to_string(), "0.999");
+        assert_eq!(significand.shifted(-2).to_string(), "0.099");
+        assert_eq!(significand.shifted(-3).to_string(), "0.009");
     }
 
     #[test]
@@ -85,8 +102,14 @@ mod tests {
     }
 
     #[test]
-    #[should_panic = "expected places in `0..3`"]
+    #[should_panic = "expected places in `-3..3`"]
     fn rejects_three_places() {
         let _ = Significand::new(1.5).shifted(3);
+    }
+
+    #[test]
+    #[should_panic = "expected places in `-3..3`"]
+    fn rejects_negative_four_places() {
+        let _ = Significand::new(1.5).shifted(-4);
     }
 }

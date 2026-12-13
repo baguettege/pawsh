@@ -10,9 +10,7 @@ pub(super) fn format(value: Decimal, f: &mut Formatter<'_>) -> fmt::Result {
         return scientific::format(value, f);
     }
 
-    #[expect(clippy::cast_sign_loss, reason = "`exponent >= 3`")]
-    let places = (value.exponent % 3) as usize;
-    let significand = value.significand.shifted(places);
+    let significand = value.significand.shifted(value.exponent % 3);
     let scale_name = scale_name(value.exponent);
 
     write!(f, "{significand} {scale_name}")
