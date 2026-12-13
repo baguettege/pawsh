@@ -2,6 +2,7 @@ mod cmp;
 mod arith;
 mod from_str;
 mod display;
+mod serde;
 
 pub(crate) use self::display::Notation;
 
@@ -33,30 +34,53 @@ impl Decimal {
 
     /// Creates a value equal to `significand × 10^exponent`.
     /// 
+    /// See [`try_new`](Self::try_new), the non-panicking version, for more details.
+    /// 
+    /// # Panics
+    /// 
+    /// Panics if [`try_new`](Self::try_new) returns [`Err`].
+    #[must_use]
+    #[track_caller]
+    pub const fn new(significand: f64, exponent: i64) -> Self {
+        match Self::try_new(significand, exponent) {
+            Ok(value) => value,
+            Err(SignificandError::NonFinite) => panic!("{}", SignificandError::NON_FINITE),
+            Err(SignificandError::Negative) => panic!("{}", SignificandError::NEGATIVE),
+        }
+    }
+
+    /// Creates a value equal to `significand × 10^exponent`.
+    /// 
     /// The result is normalized so that its stored significand is in `1.0..10.0`
     /// (or 0.0 if the value is zero), with the exponent adjusted accordingly.
     /// 
     /// If the value is too large or too small to represent, it saturates to
     /// [`MAX`](Self::MAX) or [`ZERO`](Self::ZERO) respectively.
     /// 
-    /// # Panics
+    /// # Errors
     /// 
-    /// Panics if `significand` is not finite or is negative.
-    #[must_use]
-    #[track_caller]
-    pub const fn new(mut significand: f64, mut exponent: i64) -> Self {
-        assert!(significand.is_finite(), "expected finite significand");
-        assert!(significand >= 0.0, "expected non-negative significand");
+    /// Returns [`Err`] if `significand` is non-finite or negative.
+    pub const fn try_new(
+        mut significand: f64,
+        mut exponent: i64,
+    ) -> Result<Self, SignificandError> {
+        if !significand.is_finite() {
+            return Err(SignificandError::NonFinite);
+        }
+
+        if significand < 0.0 {
+            return Err(SignificandError::Negative);
+        }
 
         if significand == 0.0 {
-            return Self { significand: 0.0, exponent: 0 };
+            return Ok(Self::ZERO);
         }
 
         while significand >= 10.0 {
             significand /= 10.0;
             
             match exponent.checked_add(1) {
-                None => return Self::MAX,
+                None => return Ok(Self::MAX),
                 Some(exp) => exponent = exp,
             }
         }
@@ -65,12 +89,12 @@ impl Decimal {
             significand *= 10.0;
             
             match exponent.checked_sub(1) {
-                None => return Self::ZERO,
+                None => return Ok(Self::ZERO),
                 Some(exp) => exponent = exp,
             }
         }
 
-        Self { significand: significand, exponent }
+        Ok(Self { significand: significand, exponent })
     }
 
     /// Returns the significand, which is in `1.0..10.0`, or `0.0` if the value is zero.
@@ -85,32 +109,35 @@ impl Decimal {
     }
 }
 
+/// See [`Decimal::try_new`].
+#[derive(Debug, PartialEq, Eq, thiserror::Error)]
+pub(crate) enum SignificandError {
+    #[error("{}", Self::NON_FINITE)]
+    NonFinite,
+
+    #[error("{}", Self::NEGATIVE)]
+    Negative,
+}
+
+impl SignificandError {
+    const NON_FINITE: &str = "expected a finite significand";
+    const NEGATIVE: &str = "expected a non-negative significand";
+}
+
 #[cfg(test)]
 mod tests {
-    use super::Decimal;
+    use super::{Decimal, SignificandError};
 
     #[test]
-    #[should_panic = "expected finite significand"]
-    fn rejects_nan() {
-        let _ = Decimal::new(f64::NAN, 1);
+    fn rejects_non_finite() {
+        assert_eq!(Decimal::try_new(f64::NAN, 1), Err(SignificandError::NonFinite));
+        assert_eq!(Decimal::try_new(f64::INFINITY, 1), Err(SignificandError::NonFinite));
+        assert_eq!(Decimal::try_new(f64::NEG_INFINITY, 1), Err(SignificandError::NonFinite));
     }
 
     #[test]
-    #[should_panic = "expected finite significand"]
-    fn rejects_infinity() {
-        let _ = Decimal::new(f64::INFINITY, 1);
-    }
-
-    #[test]
-    #[should_panic = "expected finite significand"]
-    fn rejects_negative_infinity() {
-        let _ = Decimal::new(f64::NEG_INFINITY, 1);
-    }
-
-    #[test]
-    #[should_panic = "expected non-negative significand"]
     fn rejects_negative() {
-        let _ = Decimal::new(-1.0, 1);
+        assert_eq!(Decimal::try_new(-1.0, 1), Err(SignificandError::Negative));
     }
 
     #[test]
