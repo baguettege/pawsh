@@ -77,18 +77,18 @@ mod tests {
 
     #[derive(Deserialize)]
     struct Test {
-        value: Decimal,
+        _value: Decimal,
     }
 
     #[test]
     fn rejects_non_finite() {
-        for s in ["value = nan", "value = inf", "value = -inf"] {
+        for s in ["_value = nan", "_value = inf", "_value = -inf"] {
             assert!(toml::from_str::<Test>(s).is_err());
         }
     }
 
     #[test]
     fn rejects_negative() {
-        assert!(toml::from_str::<Test>("value = -1.0").is_err());
+        assert!(toml::from_str::<Test>("_value = -1.0").is_err());
     }
 }
