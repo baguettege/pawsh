@@ -94,18 +94,7 @@ impl Decimal {
             }
         }
 
-        Ok(Self { significand: significand, exponent })
-    }
-
-    /// Returns the significand, which is in `1.0..10.0`, or `0.0` if the value is zero.
-    #[must_use]
-    pub fn significand(&self) -> f64 {
-        self.significand
-    }
-
-    #[must_use]
-    pub fn exponent(&self) -> i64 {
-        self.exponent
+        Ok(Self { significand, exponent })
     }
 }
 
