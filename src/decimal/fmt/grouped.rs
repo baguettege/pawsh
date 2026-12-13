@@ -28,3 +28,28 @@ pub(super) fn format(value: Decimal, f: &mut Formatter<'_>) -> fmt::Result {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Decimal, super::Notation};
+
+    #[test]
+    fn drops_decimals_from_one_thousand() {
+        let s = Decimal::new(1.0009999, 3)
+            .with_notation(Notation::Grouped)
+            .to_string();
+        assert_eq!(s, "1,000");
+    }
+
+    #[test]
+    fn falls_back_to_scientific() {
+        for exponent in [-4, 21] {
+            let value = Decimal::new(1.0, exponent);
+
+            assert_eq!(
+                value.with_notation(Notation::Grouped).to_string(),
+                value.with_notation(Notation::Scientific).to_string(),
+            );
+        }
+    }
+}
