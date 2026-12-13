@@ -48,7 +48,7 @@ pub(crate) enum Notation {
     /// 
     /// Values less than `1,000` show decimal places, e.g. `12.34`.
     /// 
-    /// Falls back to [`Scientific`](Self::Scientific) if the exponent is outside `-6..21`.
+    /// Falls back to [`Scientific`](Self::Scientific) if the exponent is outside `-3..21`.
     Grouped,
 
     /// A significand and a scale name, e.g. `1.23 sextillion`.
