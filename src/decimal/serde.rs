@@ -1,6 +1,6 @@
 use super::Decimal;
 use std::fmt::{self, Formatter};
-use serde::{Serialize, Serializer, Deserialize, Deserializer, de};
+use serde::{Serialize, Serializer, Deserialize, Deserializer, de::{self, Unexpected}};
 
 impl Serialize for Decimal {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -40,7 +40,11 @@ impl de::Visitor<'_> for DeVisitor {
     where
         E: de::Error,
     {
-        Decimal::try_new(value, 0).map_err(E::custom)
+        if !value.is_finite() || value < 0.0 {
+            return Err(E::invalid_value(Unexpected::Float(value), &self));
+        }
+
+        Ok(Decimal::new(value, 0))
     }
 
     fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E>
@@ -63,5 +67,28 @@ impl de::Visitor<'_> for DeVisitor {
             reason = "`Decimal` only has `f64` precision",
         )]
         self.visit_f64(value as f64)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Decimal;
+    use serde::Deserialize;
+
+    #[derive(Deserialize)]
+    struct Test {
+        value: Decimal,
+    }
+
+    #[test]
+    fn rejects_non_finite() {
+        for s in ["value = nan", "value = inf", "value = -inf"] {
+            assert!(toml::from_str::<Test>(s).is_err());
+        }
+    }
+
+    #[test]
+    fn rejects_negative() {
+        assert!(toml::from_str::<Test>("value = -1.0").is_err());
     }
 }
