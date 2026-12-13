@@ -12,9 +12,9 @@ impl Significand {
     /// Panics if `places` is not in `-3..3`.
     #[must_use]
     #[track_caller]
-    pub fn shifted(&self, places: i64) -> Shifted {
+    pub fn shifted(self, places: i64) -> Shifted {
         assert!((-3..3).contains(&places), "expected places in `-3..3`, found {places}");
-        Shifted { significand: *self, places }
+        Shifted { significand: self, places }
     }
 }
 

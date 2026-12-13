@@ -26,7 +26,11 @@ fn scale_name(exponent: i64) -> String {
     match exponent / 3 {
         ..1 | 1001.. => panic!("exponent {exponent} has no suffix"),
         1 => "thousand".to_owned(),
-        #[expect(clippy::cast_sign_loss, reason = "`n > 1`")]
+        #[expect(
+            clippy::cast_sign_loss,
+            clippy::cast_possible_truncation,
+            reason = "`n` is in `2..=1000`",
+        )]
         n => illion(n as usize - 1),
     }
 }

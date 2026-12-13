@@ -8,7 +8,11 @@ pub(super) fn format(value: Decimal, f: &mut Formatter<'_>) -> fmt::Result {
         _ => return scientific::format(value, f),
     }
 
-    #[expect(clippy::cast_sign_loss, reason = "`exponent` is in `3..21`")]
+    #[expect(
+        clippy::cast_sign_loss,
+        clippy::cast_possible_truncation,
+        reason = "`exponent` is in `3..21`"
+    )]
     let point = value.exponent as usize + 1;
 
     let digits = value
