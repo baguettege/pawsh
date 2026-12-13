@@ -2,10 +2,10 @@ mod significand;
 mod cmp;
 mod arith;
 mod from_str;
-mod display;
+mod fmt;
 mod serde;
 
-pub(crate) use self::display::Notation;
+pub(crate) use self::fmt::Notation;
 
 use self::significand::Significand;
 
