@@ -40,6 +40,13 @@ impl Significand {
     pub fn truncated(&self) -> Truncated {
         Truncated { significand: *self }
     }
+
+    /// Returns an adapter that formats `self` with the decimal point moved
+    /// `places` to the right, truncating to at most 3 decimal places.
+    #[must_use]
+    pub fn shifted(&self, places: usize) -> Shifted {
+        Shifted { significand: *self, places }
+    }
 }
 
 impl Display for Significand {
@@ -56,6 +63,10 @@ pub(super) struct Truncated {
 
 impl Display for Truncated {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        if self.significand.as_f64() == 0.0 {
+            return f.write_str("0");
+        }
+
         let s = self.significand.as_f64().to_string();
 
         let Some((integer, fraction)) = s.split_once('.') else {
@@ -69,6 +80,35 @@ impl Display for Truncated {
         } else {
             write!(f, "{integer}.{fraction}")
         }
+    }
+}
+
+/// See [`Significand::shifted`].
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Shifted {
+    significand: Significand,
+    places: usize,
+}
+
+impl Display for Shifted {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        if self.significand.as_f64() == 0.0 {
+            return f.write_str("0");
+        }
+
+        let s = self.significand.as_f64().to_string();
+        let (integer, fraction) = s.split_once('.').unwrap_or((s.as_str(), ""));
+
+        let fraction = format!("{fraction:0<width$}", width = self.places);
+        let (moved, rest) = fraction.split_at(self.places);
+
+        write!(f, "{integer}{moved}")?;
+
+        if !rest.is_empty() {
+            write!(f, ".{rest}")?;
+        }
+
+        Ok(())
     }
 }
 
