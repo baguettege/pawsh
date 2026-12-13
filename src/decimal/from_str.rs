@@ -25,13 +25,13 @@ fn parse_significand(s: &str) -> Result<f64, ParseError> {
         match c {
             _ if c.is_ascii_digit() => has_digit = true,
             '.' if !seen_point => seen_point = true,
-            '.' => return Err(SignificandError::MultiplePoints.into()),
+            '.' => return Err(ParseSignificandError::MultiplePoints.into()),
             _ => return Err(ParseError::InvalidChar(c)),
         }
     }
 
     if !has_digit {
-        return Err(SignificandError::NoDigits.into());
+        return Err(ParseSignificandError::NoDigits.into());
     }
 
     let significand = s
@@ -39,7 +39,7 @@ fn parse_significand(s: &str) -> Result<f64, ParseError> {
         .expect("significand should be ASCII digits with at most one point and at least one digit");
 
     if significand.is_infinite() {
-        return Err(SignificandError::TooLarge.into());
+        return Err(ParseSignificandError::TooLarge.into());
     }
 
     Ok(significand)
@@ -49,7 +49,7 @@ fn parse_exponent(s: &str) -> Result<i64, ParseError> {
     let digits = s.strip_prefix('-').unwrap_or(s);
 
     if digits.is_empty() {
-        return Err(ExponentError::NoDigits.into());
+        return Err(ParseExponentError::NoDigits.into());
     }
 
     if let Some(c) = digits.chars().find(|&c| !c.is_ascii_digit()) {
@@ -62,8 +62,8 @@ fn parse_exponent(s: &str) -> Result<i64, ParseError> {
     };
 
     match error {
-        IntErrorKind::NegOverflow => Err(ExponentError::TooSmall.into()),
-        IntErrorKind::PosOverflow => Err(ExponentError::TooLarge.into()),
+        IntErrorKind::NegOverflow => Err(ParseExponentError::TooSmall.into()),
+        IntErrorKind::PosOverflow => Err(ParseExponentError::TooLarge.into()),
         _ => unreachable!("exponent should be ASCII digits with an optional '-' and at least one digit"),
     }
 }
@@ -73,18 +73,18 @@ pub(crate) enum ParseError {
     #[error("expected {{significand}}e{{exponent}}")]
     MissingE,
 
-    #[error("character {0:?} is not allowed")]
+    #[error("character {0:?} is not allowed, expected 0-9, '.', 'e', or '-'")]
     InvalidChar(char),
 
     #[error(transparent)]
-    Significand(#[from] SignificandError),
+    Significand(#[from] ParseSignificandError),
 
     #[error(transparent)]
-    Exponent(#[from] ExponentError),
+    Exponent(#[from] ParseExponentError),
 }
 
 #[derive(Debug, PartialEq, Eq, Error)]
-pub(crate) enum SignificandError {
+pub(crate) enum ParseSignificandError {
     #[error("significand has more than one decimal point")]
     MultiplePoints,
 
@@ -96,7 +96,7 @@ pub(crate) enum SignificandError {
 }
 
 #[derive(Debug, PartialEq, Eq, Error)]
-pub(crate) enum ExponentError {
+pub(crate) enum ParseExponentError {
     #[error("expected at least one digit in the exponent")]
     NoDigits,
 
@@ -109,7 +109,7 @@ pub(crate) enum ExponentError {
 
 #[cfg(test)]
 mod tests {
-    use super::{Decimal, ParseError, SignificandError, ExponentError};
+    use super::{Decimal, ParseError, ParseSignificandError, ParseExponentError};
 
     #[test]
     fn rejects_missing_e() {
@@ -134,8 +134,8 @@ mod tests {
 
     #[test]
     fn rejects_no_digits() {
-        assert_eq!("e0".parse::<Decimal>(), Err(SignificandError::NoDigits.into()));
-        assert_eq!("0e".parse::<Decimal>(), Err(ExponentError::NoDigits.into()));
+        assert_eq!("e0".parse::<Decimal>(), Err(ParseSignificandError::NoDigits.into()));
+        assert_eq!("0e".parse::<Decimal>(), Err(ParseExponentError::NoDigits.into()));
     }
 
     #[test]
