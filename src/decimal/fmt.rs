@@ -54,6 +54,6 @@ pub(crate) enum Notation {
     /// A significand and a scale name, e.g. `1.23 sextillion`.
     /// 
     /// Falls back to [`Grouped`](Self::Grouped) if the exponent is less than `3`, and
-    /// to [`Scientific`](Self::Scientific) if it is `1000` or above.
+    /// to [`Scientific`](Self::Scientific) if it is `3003` or above.
     Named,
 }
