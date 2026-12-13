@@ -2,13 +2,6 @@ use super::Significand;
 use std::fmt::{self, Formatter, Display};
 
 impl Significand {
-    /// Returns an adapter that formats `self` using at most 3 decimal places,
-    /// truncating rather than rounding.
-    #[must_use]
-    pub fn truncated(&self) -> Truncated {
-        Truncated { significand: *self }
-    }
-
     /// Returns an adapter that formats `self` with the decimal point moved
     /// `places` to the right, truncated to 4 significant digits.
     /// 
@@ -26,34 +19,6 @@ impl Significand {
 impl Display for Significand {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.as_f64()) // Ignore formatter flags.
-    }
-}
-
-/// See [`Significand::truncated`].
-#[derive(Debug, Clone, Copy)]
-pub(in super::super) struct Truncated {
-    significand: Significand,
-}
-
-impl Display for Truncated {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        if self.significand.as_f64() == 0.0 {
-            return f.write_str("0");
-        }
-
-        let s = self.significand.as_f64().to_string();
-
-        let Some((integer, fraction)) = s.split_once('.') else {
-            return f.write_str(&s);
-        };
-
-        let fraction = fraction[..fraction.len().min(3)].trim_end_matches('0');
-
-        if fraction.is_empty() {
-            f.write_str(integer)
-        } else {
-            write!(f, "{integer}.{fraction}")
-        }
     }
 }
 
@@ -96,12 +61,12 @@ mod tests {
     use super::Significand;
 
     #[test]
-    fn truncated_truncates_instead_of_rounding() {
-        assert_eq!(Significand::new(9.9999).truncated().to_string(), "9.999");
+    fn truncates_instead_of_rounding() {
+        assert_eq!(Significand::new(9.9999).shifted(0).to_string(), "9.999");
     }
 
     #[test]
-    fn shifted_truncates_to_four_significant_digits() {
+    fn truncates_to_four_significant_digits() {
         let significand = Significand::new(9.999999);
 
         assert_eq!(significand.shifted(0).to_string(), "9.999");
@@ -110,18 +75,18 @@ mod tests {
     }
 
     #[test]
-    fn shifted_pads_with_zeros() {
+    fn pads_with_zeros() {
         assert_eq!(Significand::new(1.5).shifted(2).to_string(), "150");
     }
 
     #[test]
-    fn shifted_zero_is_a_single_digit() {
+    fn zero_is_a_single_digit() {
         assert_eq!(Significand::new(0.0).shifted(2).to_string(), "0");
     }
 
     #[test]
     #[should_panic = "expected places in `0..3`"]
-    fn shifted_rejects_three_places() {
+    fn rejects_three_places() {
         let _ = Significand::new(1.5).shifted(3);
     }
 }
