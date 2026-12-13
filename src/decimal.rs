@@ -1,9 +1,6 @@
 mod cmp;
 mod arith;
 mod from_str;
-mod display;
-
-use serde_with::{SerializeDisplay, DeserializeFromStr};
 
 /// A non-negative, finite number stored as `significand × 10^exponent`.
 /// 
@@ -12,7 +9,7 @@ use serde_with::{SerializeDisplay, DeserializeFromStr};
 /// 
 /// All arithmetic saturates to the range [`ZERO`](Self::ZERO)..=[`MAX`](Self::MAX)
 /// instead of overflowing.
-#[derive(Debug, Clone, Copy, SerializeDisplay, DeserializeFromStr)]
+#[derive(Debug, Clone, Copy)]
 pub(crate) struct Decimal {
     significand: f64,
     exponent: i64,
@@ -124,18 +121,5 @@ mod tests {
         let decimal = Decimal::new(115.0, -2);
         assert_eq!(decimal.significand, 1.15);
         assert_eq!(decimal.exponent, 0);
-    }
-
-    #[test]
-    fn display_from_str_round_trips() {
-        for decimal in [
-            Decimal::ZERO,
-            Decimal::MAX,
-            Decimal::new(1.0, 0),
-            Decimal::new(1.5, 3),
-            Decimal::new(2.5, -7),
-        ] {
-            assert_eq!(decimal.to_string().parse::<Decimal>().unwrap(), decimal);
-        }
     }
 }
