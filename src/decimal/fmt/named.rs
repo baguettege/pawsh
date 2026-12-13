@@ -149,3 +149,42 @@ fn illion(n: usize) -> String {
 
     name
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Decimal, super::Notation};
+
+    #[test]
+    fn falls_back_to_grouped_below_one_thousand() {
+        let value = Decimal::new(1.0, 2);
+
+        assert_eq!(
+            value.with_notation(Notation::Named).to_string(),
+            value.with_notation(Notation::Grouped).to_string(),
+        );
+    }
+
+    #[test]
+    fn falls_back_to_scientific_when_out_of_names() {
+        let value = Decimal::new(1.0, 3003);
+
+        assert_eq!(
+            value.with_notation(Notation::Named).to_string(),
+            value.with_notation(Notation::Scientific).to_string(),
+        );
+    }
+
+    #[test]
+    fn switches_names_every_three_exponents() {
+        fn to_string(exponent: i64) -> String {
+            Decimal::new(1.0, exponent)
+                .with_notation(Notation::Named)
+                .to_string()
+        }
+
+        assert_eq!(to_string(3), "1 thousand");
+        assert_eq!(to_string(5), "100 thousand");
+        assert_eq!(to_string(6), "1 million");
+        assert_eq!(to_string(3002), "100 novenonagintanongentillion");
+    }
+}
