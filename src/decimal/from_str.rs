@@ -112,6 +112,11 @@ mod tests {
     use super::{Decimal, ParseError, ParseSignificandError, ParseExponentError};
 
     #[test]
+    fn normalizes() {
+        assert_eq!("115e-2".parse::<Decimal>(), Ok(Decimal::new(1.15, 0)));
+    }
+
+    #[test]
     fn rejects_missing_e() {
         assert_eq!("1.0".parse::<Decimal>(), Err(ParseError::MissingE));
     }
