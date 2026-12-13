@@ -1,3 +1,4 @@
+mod significand;
 mod cmp;
 mod arith;
 mod from_str;
@@ -5,6 +6,8 @@ mod display;
 mod serde;
 
 pub(crate) use self::display::Notation;
+
+use self::significand::Significand;
 
 /// A non-negative, finite number stored as `significand × 10^exponent`.
 /// 
@@ -15,20 +18,20 @@ pub(crate) use self::display::Notation;
 /// instead of overflowing.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Decimal {
-    significand: f64,
+    significand: Significand,
     exponent: i64,
 }
 
 impl Decimal {
     /// The smallest value that can be represented, `0e0`.
     pub const ZERO: Self = Self {
-        significand: 0.0,
+        significand: Significand::new(0.0),
         exponent: 0,
     };
 
     /// The largest value that can be represented,`9.999999999999998e9223372036854775807`.
     pub const MAX: Self = Self {
-        significand: 10f64.next_down(),
+        significand: Significand::new(10f64.next_down()),
         exponent: i64::MAX,
     };
 
@@ -43,9 +46,9 @@ impl Decimal {
     /// # Panics
     /// 
     /// Panics if `significand` is non-finite or negative.
-    pub fn new(mut significand: f64, mut exponent: i64) -> Self {
-        assert!(significand.is_finite(), "expected finite significand, found {significand}");
-        assert!(significand >= 0.0, "expected non-negative significand, found {significand}");
+    pub const fn new(mut significand: f64, mut exponent: i64) -> Self {
+        assert!(significand.is_finite(), "expected finite significand");
+        assert!(significand >= 0.0, "expected non-negative significand");
 
         if significand == 0.0 {
             return Self::ZERO;
@@ -69,7 +72,7 @@ impl Decimal {
             }
         }
 
-        Self { significand, exponent }
+        Self { significand: Significand::new(significand), exponent }
     }
 }
 
@@ -110,7 +113,7 @@ mod tests {
     #[test]
     fn normalizes() {
         let decimal = Decimal::new(115.0, -2);
-        assert_eq!(decimal.significand, 1.15);
+        assert_eq!(decimal.significand.as_f64(), 1.15);
         assert_eq!(decimal.exponent, 0);
     }
 }

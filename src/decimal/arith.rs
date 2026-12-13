@@ -26,7 +26,7 @@ impl Add for Decimal {
         };
 
         let gap = bigger.exponent.abs_diff(smaller.exponent);
-        let significand = bigger.significand + smaller.significand / pow10(gap);
+        let significand = bigger.significand.as_f64() + smaller.significand.as_f64() / pow10(gap);
         Self::new(significand, bigger.exponent)
     }
 }
@@ -50,7 +50,7 @@ impl Sub for Decimal {
         }
 
         let gap = self.exponent.abs_diff(rhs.exponent);
-        let significand = self.significand - rhs.significand / pow10(gap);
+        let significand = self.significand.as_f64()- rhs.significand.as_f64() / pow10(gap);
         Self::new(significand, self.exponent)
     }
 }
@@ -69,7 +69,7 @@ impl Mul for Decimal {
             return Self::ZERO;
         }
 
-        let significand = self.significand * rhs.significand;
+        let significand = self.significand.as_f64() * rhs.significand.as_f64();
         let exponent = i128::from(self.exponent) + i128::from(rhs.exponent);
         
         match i64::try_from(exponent) {
