@@ -1,6 +1,9 @@
 mod cmp;
 mod arith;
 mod from_str;
+mod display;
+
+pub(crate) use self::display::Notation;
 
 /// A non-negative, finite number stored as `significand × 10^exponent`.
 /// 
