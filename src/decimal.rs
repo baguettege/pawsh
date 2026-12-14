@@ -46,6 +46,7 @@ impl Decimal {
     /// # Panics
     /// 
     /// Panics if `significand` is non-finite or negative.
+    #[must_use]
     pub const fn new(mut significand: f64, mut exponent: i64) -> Self {
         assert!(significand.is_finite(), "expected finite significand");
         assert!(significand >= 0.0, "expected non-negative significand");
@@ -73,6 +74,11 @@ impl Decimal {
         }
 
         Self { significand: Significand::new(significand), exponent }
+    }
+
+    #[must_use]
+    pub fn exponent(&self) -> i64 {
+        self.exponent
     }
 }
 
