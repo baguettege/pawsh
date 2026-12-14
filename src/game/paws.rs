@@ -1,9 +1,11 @@
 mod arith;
 
 use crate::decimal::Decimal;
+use serde::{Serialize, Deserialize};
 
 /// A quantity of pawsh's currency: kitten paws.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
 pub(crate) struct Paws(Decimal);
 
 impl Paws {
