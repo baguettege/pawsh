@@ -1,5 +1,5 @@
 use super::Paws;
-use crate::decimal;
+use crate::decimal::{self, Decimal};
 use std::fmt::{self, Formatter};
 use serde::{Serialize, Deserialize};
 
@@ -31,7 +31,13 @@ impl fmt::Display for Display {
             Notation::Manual(notation) => notation,
         };
 
-        amount.with_notation(notation).fmt(f)
+        let unit = if amount == Decimal::new(1.0, 0) {
+            "paw"
+        } else {
+            "paws"
+        };
+
+        write!(f, "{} {unit}", amount.with_notation(notation))
     }
 }
 
