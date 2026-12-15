@@ -139,10 +139,6 @@ pub(crate) mod save {
     pub(crate) struct Info {
         /// Name of the saves.
         pub saves: Vec<Name>,
-
-        /// Show detailed information.
-        #[arg(short, long)]
-        pub verbose: bool,
     }
 }
 
@@ -199,9 +195,5 @@ pub(crate) mod mods {
     pub(crate) struct Info {
         /// Names of the mods.
         pub mods: Vec<Name>,
-
-        /// Show detailed information.
-        #[arg(short, long)]
-        pub verbose: bool,
     }
 }
