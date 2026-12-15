@@ -1,4 +1,5 @@
 mod arith;
+mod display;
 
 use crate::decimal::Decimal;
 use serde::{Serialize, Deserialize};
