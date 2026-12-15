@@ -1,6 +1,8 @@
 mod arith;
 mod display;
 
+pub(crate) use self::display::Notation;
+
 use crate::decimal::Decimal;
 use serde::{Serialize, Deserialize};
 
