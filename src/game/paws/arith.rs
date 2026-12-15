@@ -6,7 +6,7 @@ impl Paws {
     /// Performs the operation `self - rhs`, returning [`None`] if `rhs > self`.
     #[must_use]
     pub fn checked_sub(self, rhs: Self) -> Option<Self> {
-        (self >= rhs).then(|| Self::new(self.as_decimal() - rhs.as_decimal()))
+        (self >= rhs).then(|| Self { amount: self.amount - rhs.amount })
     }
 }
 
@@ -14,7 +14,7 @@ impl Add for Paws {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        Self::new(self.as_decimal() + rhs.as_decimal())
+        Self { amount: self.amount + rhs.amount }
     }
 }
 
@@ -28,7 +28,7 @@ impl Mul<Decimal> for Paws {
     type Output = Self;
 
     fn mul(self, rhs: Decimal) -> Self::Output {
-        Self::new(self.as_decimal() * rhs)
+        Self { amount: self.amount * rhs }
     }
 }
 

@@ -20,10 +20,10 @@ pub(crate) struct Display {
 
 impl fmt::Display for Display {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let value = self.paws.as_decimal();
+        let amount = self.paws.amount;
 
         let notation = match self.notation {
-            Notation::Auto => match value.exponent() {
+            Notation::Auto => match amount.exponent() {
                 ..6 => decimal::Notation::Grouped,
                 6..3003 => decimal::Notation::Named,
                 3003.. => decimal::Notation::Scientific,
@@ -31,7 +31,7 @@ impl fmt::Display for Display {
             Notation::Manual(notation) => notation,
         };
 
-        value.with_notation(notation).fmt(f)
+        amount.with_notation(notation).fmt(f)
     }
 }
 
