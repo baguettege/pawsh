@@ -8,7 +8,7 @@ use serde::Deserialize;
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Config {
     pub notation: Notation,
-    pub disabled_mods: Vec<Namespace>,
+    pub disabled_bundles: Vec<Namespace>,
     pub autosave: Autosave
 }
 

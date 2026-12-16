@@ -17,7 +17,7 @@ pub(crate) struct Cli {
     )]
     pub config_dir: Option<PathBuf>,
 
-    /// Override where saves and mods are stored.
+    /// Override where saves and bundles are stored.
     /// 
     /// Defaults to the platform's standard data directory.
     #[arg(
@@ -55,7 +55,7 @@ pub(crate) enum Command {
     Save(save::Command),
 
     #[command(subcommand)]
-    Mod(mods::Command),
+    Bundle(bundle::Command),
 }
 
 pub(crate) mod save {
@@ -142,12 +142,12 @@ pub(crate) mod save {
     }
 }
 
-pub(crate) mod mods {
+pub(crate) mod bundle {
     use crate::game::id::Namespace;
     use std::path::PathBuf;
     use clap::{Subcommand, Args};
 
-    /// Manage mods.
+    /// Manage bundles.
     #[derive(Debug, Clone, Subcommand)]
     pub(crate) enum Command {
         Install(Install),
@@ -156,44 +156,44 @@ pub(crate) mod mods {
         Info(Info),
     }
 
-    /// Install one or more mods.
+    /// Install one or more bundles.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct Install {
-        /// Paths to the mods.
+        /// Paths to the bundles.
         #[arg(required = true)]
         pub paths: Vec<PathBuf>,
 
-        /// Overwrite mods that are already installed.
+        /// Overwrite bundles that are already installed.
         #[arg(short, long)]
         pub force: bool,
     }
 
-    /// Uninstall one or more mods.
+    /// Uninstall one or more bundles.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct Uninstall {
-        /// Namespaces of the mods.
+        /// Namespaces of the bundles.
         #[arg(required = true)]
-        pub mods: Vec<Namespace>,
+        pub bundles: Vec<Namespace>,
 
         /// Skip the confirmation prompt.
         #[arg(short, long)]
         pub yes: bool,
     }
 
-    /// Restore the built-in pawsh mod.
+    /// Restore the built-in pawsh bundle.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct Restore {
-        /// Overwrite the mod if it is already installed.
+        /// Overwrite the bundle if it is already installed.
         #[arg(short, long)]
         pub force: bool,
     }
 
-    /// Show information about mods.
+    /// Show information about bundles.
     ///
-    /// Shows all mods if none are specified.
+    /// Shows all bundles if none are specified.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct Info {
-        /// Namespaces of the mods.
-        pub mods: Vec<Namespace>,
+        /// Namespaces of the bundles.
+        pub bundles: Vec<Namespace>,
     }
 }
