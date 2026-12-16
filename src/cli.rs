@@ -143,7 +143,7 @@ pub(crate) mod save {
 }
 
 pub(crate) mod mods {
-    use crate::game::text::Name;
+    use crate::game::id::Namespace;
     use std::path::PathBuf;
     use clap::{Subcommand, Args};
 
@@ -171,9 +171,9 @@ pub(crate) mod mods {
     /// Uninstall one or more mods.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct Uninstall {
-        /// Names of the mods.
+        /// Namespaces of the mods.
         #[arg(required = true)]
-        pub mods: Vec<Name>,
+        pub mods: Vec<Namespace>,
 
         /// Skip the confirmation prompt.
         #[arg(short, long)]
@@ -193,7 +193,7 @@ pub(crate) mod mods {
     /// Shows all mods if none are specified.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct Info {
-        /// Names of the mods.
-        pub mods: Vec<Name>,
+        /// Namespaces of the mods.
+        pub mods: Vec<Namespace>,
     }
 }
