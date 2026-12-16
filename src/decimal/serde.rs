@@ -73,22 +73,29 @@ impl de::Visitor<'_> for DeVisitor {
 #[cfg(test)]
 mod tests {
     use super::Decimal;
-    use serde::Deserialize;
+    use serde::{Serialize, Deserialize};
 
-    #[derive(Deserialize)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
     struct Test {
-        _value: Decimal,
+        value: Decimal,
     }
 
     #[test]
     fn rejects_non_finite() {
-        for s in ["_value = nan", "_value = inf", "_value = -inf"] {
+        for s in ["value = nan", "value = inf", "value = -inf"] {
             assert!(toml::from_str::<Test>(s).is_err());
         }
     }
 
     #[test]
     fn rejects_negative() {
-        assert!(toml::from_str::<Test>("_value = -1.0").is_err());
+        assert!(toml::from_str::<Test>("value = -1.0").is_err());
+    }
+
+    #[test]
+    fn round_trips() {
+        let test = Test { value: Decimal::new(1.23456789, 5) };
+        let s = toml::to_string(&test).unwrap();
+        assert_eq!(toml::from_str::<Test>(&s).unwrap(), test);
     }
 }
