@@ -3,3 +3,4 @@ pub(crate) mod text;
 pub(crate) mod paws;
 pub(crate) mod helper;
 pub(crate) mod upgrade;
+pub(crate) mod config;
