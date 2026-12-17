@@ -55,9 +55,7 @@ impl Display for Info<'_> {
         }
 
         if let Some(description) = &upgrade.description {
-            writeln!(f)?;
-            writeln!(f)?;
-            write!(f, "{description}")?;
+            write!(f, "\n\n{description}")?;
         }
 
         Ok(())

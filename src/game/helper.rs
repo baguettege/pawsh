@@ -60,9 +60,7 @@ impl Display for Info<'_> {
         write!(f, "production: {}/s", helper.paws_per_second.display(self.notation))?;
         
         if let Some(description) = &helper.description {
-            writeln!(f)?;
-            writeln!(f)?;
-            write!(f, "{description}")?;
+            write!(f, "\n\n{description}")?;
         }
 
         Ok(())
