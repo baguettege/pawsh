@@ -3,6 +3,7 @@
 mod cli;
 mod fs;
 mod decimal;
+mod paths;
 mod game;
 
 use self::cli::Cli;
