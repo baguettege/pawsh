@@ -1,4 +1,4 @@
-use std::{io::{self, Write as _}, path::{Path, PathBuf}};
+use std::{io::{self, Write as _}, path::{Path, PathBuf}, fs::DirEntry};
 use thiserror::Error;
 use serde::{Serialize, de::DeserializeOwned};
 use tempfile::NamedTempFile;
@@ -61,6 +61,20 @@ fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
     temp.persist(path)?;
 
     Ok(())
+}
+
+/// Returns the paths of the entries in the directory at `path`, sorted.
+pub(crate) fn read_dir(path: impl AsRef<Path>) -> Result<Vec<PathBuf>, ReadError> {
+    let path = path.as_ref();
+
+    let map_err = |e: io::Error| ReadError { kind: e.into(), path: path.to_owned() };
+    let mut paths = std::fs::read_dir(path)
+        .map_err(map_err)?
+        .map(|entry| entry.map(|e| e.path()).map_err(map_err))
+        .collect::<Result<Vec<_>, _>>()?;
+
+    paths.sort();
+    Ok(paths)
 }
 
 #[derive(Debug, Error)]
