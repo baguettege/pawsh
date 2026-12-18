@@ -1,6 +1,6 @@
 use super::{id::Path, text::{Name, Description}, paws::{Paws, Notation}};
 use crate::decimal::Decimal;
-use std::fmt::{self, Formatter, Display};
+use std::{num::NonZeroU32, fmt::{self, Formatter, Display}};
 use serde::Deserialize;
 
 /// A purchasable source of passive [`Paws`] income.
@@ -24,14 +24,14 @@ impl Helper {
 
     /// The price of the next purchase when `owned` are already owned.
     #[must_use]
-    pub fn next_cost(&self, owned: u32) -> Paws {
-        self.base_cost * Self::COST_GROWTH.powu(owned)
+    pub fn next_cost(&self, owned: NonZeroU32) -> Paws {
+        self.base_cost * Self::COST_GROWTH.powu(owned.get())
     }
 
     /// The combined production of `owned` copies, per second.
     #[must_use]
-    pub fn total_production(&self, owned: u32) -> Paws {
-        self.paws_per_second * Decimal::new(f64::from(owned), 0)
+    pub fn total_production(&self, owned: NonZeroU32) -> Paws {
+        self.paws_per_second * Decimal::new(f64::from(owned.get()), 0)
     }
 
     /// Returns an adapter that formats `self` as a detailed view.
