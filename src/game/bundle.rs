@@ -37,8 +37,8 @@ impl Bundle {
             .find(|&path| !seen.insert(path))
         {
             return Err(LoadError::DuplicatePath {
-                bundle: metadata.namespace.to_owned(),
-                path: duplicate.to_owned(),
+                bundle: metadata.namespace.clone(),
+                path: duplicate.clone(),
             });
         }
 
