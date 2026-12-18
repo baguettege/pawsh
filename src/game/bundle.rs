@@ -1,35 +1,63 @@
 use super::{
-    id::Namespace,
+    id::{self, Namespace},
     text::{Name, Description},
     paws::Notation,
     helper::Helper,
     upgrade::Upgrade,
 };
 use crate::fs::{self, ReadError};
-use std::{path::Path, fmt::{self, Formatter, Display}};
+use std::{collections::HashSet, fmt::{self, Formatter, Display}};
+use thiserror::Error;
 use serde::Deserialize;
 
 /// A collection of game content.
 /// 
 /// Bundles contain data only: they add [`Helper`]s and [`Upgrade`]s, but cannot
 /// run code.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
+/// 
+/// Every [`Helper`] and [`Upgrade`] in a bundle has a unique [`id::Path`].
+#[derive(Debug, Clone)]
 pub(crate) struct Bundle {
-    #[serde(rename = "bundle")]
-    pub metadata: Metadata,
-    
-    #[serde(default, rename = "helper")]
-    pub helpers: Vec<Helper>,
-
-    #[serde(default, rename = "upgrade")]
-    pub upgrades: Vec<Upgrade>,
+    metadata: Metadata,
+    helpers: Vec<Helper>,
+    upgrades: Vec<Upgrade>,
 }
 
 impl Bundle {
     /// Loads the [`Bundle`] from the TOML file at `path`.
-    pub fn load(path: impl AsRef<Path>) -> Result<Self, ReadError> {
-        fs::read_toml(path)
+    pub fn load(path: impl AsRef<std::path::Path>) -> Result<Self, LoadError> {
+        let BundleRepr { metadata, helpers, upgrades } = fs::read_toml(path)?;
+
+        let mut seen = HashSet::with_capacity(helpers.len() + upgrades.len());
+
+        if let Some(duplicate) = helpers
+            .iter()
+            .map(|helper| &helper.path)
+            .chain(upgrades.iter().map(|upgrade| &upgrade.path))
+            .find(|&path| !seen.insert(path))
+        {
+            return Err(LoadError::DuplicatePath {
+                bundle: metadata.namespace.to_owned(),
+                path: duplicate.to_owned(),
+            });
+        }
+
+        Ok(Self { metadata, helpers, upgrades })
+    }
+
+    #[must_use]
+    pub fn metadata(&self) -> &Metadata {
+        &self.metadata
+    }
+
+    #[must_use]
+    pub fn helpers(&self) -> &[Helper] {
+        &self.helpers
+    }
+
+    #[must_use]
+    pub fn upgrades(&self) -> &[Upgrade] {
+        &self.upgrades
     }
 
     /// Returns an adapter that formats `self` as a detailed view.
@@ -41,12 +69,24 @@ impl Bundle {
     }
 }
 
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BundleRepr {
+    #[serde(rename = "bundle")]
+    metadata: Metadata,
+    
+    #[serde(default, rename = "helper")]
+    helpers: Vec<Helper>,
+
+    #[serde(default, rename = "upgrade")]
+    upgrades: Vec<Upgrade>,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Info<'a> {
     bundle: &'a Bundle,
     notation: Notation,
 }
-
 
 impl Display for Info<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
@@ -113,4 +153,16 @@ pub(crate) struct Metadata {
     pub namespace: Namespace,
     pub name: Name,
     pub description: Option<Description>,
+}
+
+#[derive(Debug, Error)]
+pub(crate) enum LoadError {
+    #[error("duplicate path `{path}` in bundle `{bundle}`")]
+    DuplicatePath {
+        bundle: Namespace,
+        path: id::Path,
+    },
+
+    #[error(transparent)]
+    Read(#[from] ReadError),
 }
