@@ -66,14 +66,15 @@ fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
 /// Reads every entry in the directory at `path` with `load`, in sorted path order.
 /// 
 /// `load` is called for files and directories alike.
-pub(crate) fn load_dir<P, T, F>(path: P, mut load: F) -> Result<Vec<T>, ReadError>
+pub(crate) fn load_dir<P, T, E, F>(path: P, mut load: F) -> Result<Vec<T>, E>
 where
     P: AsRef<Path>,
-    F: FnMut(&Path) -> Result<T, ReadError>,
+    E: From<ReadError>,
+    F: FnMut(&Path) -> Result<T, E>,
 {
     list_dir(path.as_ref())?
         .iter()
-        .map(|path| load(path))
+        .map(|entry| load(entry))
         .collect()
 }
 
