@@ -1,6 +1,7 @@
 pub(crate) mod id;
 pub(crate) mod text;
 pub(crate) mod paws;
+pub(crate) mod info;
 pub(crate) mod helper;
 pub(crate) mod upgrade;
 pub(crate) mod bundle;

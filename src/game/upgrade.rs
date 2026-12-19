@@ -1,4 +1,4 @@
-use super::{id::{Id, Path}, text::{Name, Description}, paws::{Paws, Notation}};
+use super::{id::{Id, Path}, text::{Name, Description}, paws::{Paws, Notation}, info};
 use crate::decimal::{self, Decimal};
 use std::fmt::{self, Formatter, Display};
 use serde::Deserialize;
@@ -42,16 +42,14 @@ impl Display for Info<'_> {
         writeln!(f, "cost:         {}", upgrade.cost.display(self.notation))?;
         write!(f, "effect:       {}", upgrade.effect.info(self.notation))?;
 
-        for (i, requirement) in upgrade.requirements.iter().enumerate() {
+        if !upgrade.requirements.is_empty() {
             writeln!(f)?;
-
-            if i == 0 {
-                write!(f, "requirements: ")?;
-            } else {
-                write!(f, "              ")?;
-            }
-
-            write!(f, "{}", requirement.info(self.notation))?;
+            
+            let requirements = upgrade
+                .requirements
+                .iter()
+                .map(|req| req.info(self.notation));
+            info::write_section("requirements", requirements, f)?;
         }
 
         if let Some(description) = &upgrade.description {
