@@ -72,7 +72,7 @@ pub(crate) mod save {
         Rename(Rename),
         Import(Import),
         Export(Export),
-        Info(Info),
+        View(View),
     }
 
     /// Play a save.
@@ -132,11 +132,11 @@ pub(crate) mod save {
         pub out_dir: PathBuf,
     }
 
-    /// Show information about saves.
+    /// View saves.
     ///
-    /// Shows all saves if none are specified.
+    /// Views all saves if none are specified.
     #[derive(Debug, Clone, Args)]
-    pub(crate) struct Info {
+    pub(crate) struct View {
         /// Name of the saves.
         pub saves: Vec<Name>,
     }
@@ -153,7 +153,7 @@ pub(crate) mod bundle {
         Install(Install),
         Uninstall(Uninstall),
         Restore(Restore),
-        Info(Info),
+        View(View),
     }
 
     /// Install one or more bundles.
@@ -188,11 +188,11 @@ pub(crate) mod bundle {
         pub force: bool,
     }
 
-    /// Show information about bundles.
+    /// View bundles.
     ///
-    /// Shows all bundles if none are specified.
+    /// Views all bundles if none are specified.
     #[derive(Debug, Clone, Args)]
-    pub(crate) struct Info {
+    pub(crate) struct View {
         /// Namespaces of the bundles.
         pub bundles: Vec<Namespace>,
     }
