@@ -52,3 +52,57 @@ pub(crate) enum LoadError {
     #[error(transparent)]
     Read(#[from] ReadError),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Content, LoadError};
+    use std::path::Path;
+
+    fn write_bundle(dir: &Path, file: &str, namespace: &str) {
+        let s = format!(r#"
+            [bundle]
+            namespace = "{namespace}"
+            name = "{namespace}"
+        "#);
+
+        std::fs::write(dir.join(file), s).unwrap();
+    }
+
+    #[test]
+    fn rejects_duplicate_namespaces() {
+        let dir = tempfile::tempdir().unwrap();
+        write_bundle(dir.path(), "a.toml", "pawsh");
+        write_bundle(dir.path(), "b.toml", "pawsh");
+
+        let error = Content::load(dir.path(), &[]).unwrap_err();
+        assert!(matches!(error, LoadError::DuplicateNamespace(_)));
+    }
+
+    #[test]
+    fn rejects_duplicate_namespaces_even_if_disabled() {
+        let dir = tempfile::tempdir().unwrap();
+        write_bundle(dir.path(), "a.toml", "pawsh");
+        write_bundle(dir.path(), "b.toml", "pawsh");
+
+        let disabled = &["pawsh".parse().unwrap()];
+        let error = Content::load(dir.path(), disabled).unwrap_err();
+        assert!(matches!(error, LoadError::DuplicateNamespace(_)));
+    }
+
+    #[test]
+    fn excludes_disabled_bundles() {
+        let dir = tempfile::tempdir().unwrap();
+        write_bundle(dir.path(), "a.toml", "a");
+        write_bundle(dir.path(), "b.toml", "b");
+
+        let disabled = &["b".parse().unwrap()];
+        let content = Content::load(dir.path(), disabled).unwrap();
+
+        let namespaces = content
+            .bundles()
+            .iter()
+            .map(|bundle| bundle.metadata().namespace.to_string())
+            .collect::<Vec<_>>();
+        assert_eq!(namespaces, ["a"]);
+    }
+}
