@@ -34,11 +34,6 @@ impl Content {
 
         Ok(Content { bundles: bundles.into_boxed_slice() })
     }
-
-    #[must_use]
-    pub fn bundles(&self) -> &[Bundle] {
-        &self.bundles
-    }
 }
 
 #[derive(Debug, Error)]
@@ -99,7 +94,7 @@ mod tests {
         let content = Content::load(dir.path(), disabled).unwrap();
 
         let namespaces = content
-            .bundles()
+            .bundles
             .iter()
             .map(|bundle| bundle.metadata().namespace.to_string())
             .collect::<Vec<_>>();
