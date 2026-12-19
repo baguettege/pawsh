@@ -13,13 +13,13 @@ pub(crate) struct Content {
 }
 
 impl Content {
-    /// Loads every bundle in the directory at `bundles_dir`, except those
-    /// whose namespace is in `disabled`.
+    /// Loads every bundle in the directory at `dir`, except those whose
+    /// namespace is in `disabled`.
     pub fn load(
-        bundles_dir: impl AsRef<std::path::Path>,
+        dir: impl AsRef<std::path::Path>,
         disabled: &[Namespace],
     ) -> Result<Self, LoadError> {
-        let mut bundles = fs::load_dir(bundles_dir, |path| Bundle::load(path))?;
+        let mut bundles = fs::load_dir(dir, |path| Bundle::load(path))?;
         let mut seen = HashSet::with_capacity(bundles.len());
 
         if let Some(duplicate) = bundles
