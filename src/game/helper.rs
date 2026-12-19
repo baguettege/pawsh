@@ -1,6 +1,11 @@
-use super::{id::Path, text::{Name, Description}, paws::{Paws, Notation}};
+use super::{
+    id::Path,
+    text::{Name, Description},
+    view::{Layout, View},
+    paws::{Paws, Notation},
+};
 use crate::decimal::Decimal;
-use std::{num::NonZeroU32, fmt::{self, Formatter, Display}};
+use std::num::NonZeroU32;
 use serde::Deserialize;
 
 /// A purchasable source of passive [`Paws`] income.
@@ -33,36 +38,14 @@ impl Helper {
     pub fn total_production(&self, owned: NonZeroU32) -> Paws {
         self.paws_per_second * Decimal::new(f64::from(owned.get()), 0)
     }
-
-    /// Returns an adapter that formats `self` as a detailed view.
-    /// 
-    /// `notation` controls how the [`Paws`] amounts are formatted.
-    #[must_use]
-    pub fn info(&self, notation: Notation) -> Info<'_> {
-        Info { helper: self, notation }
-    }
 }
 
-/// See [`Helper::info`].
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Info<'a> {
-    helper: &'a Helper,
-    notation: Notation,
-}
-
-impl Display for Info<'_> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let helper = self.helper;
-
-        writeln!(f, "{}", helper.name)?;
-        writeln!(f, "path:       {}", helper.path)?;
-        writeln!(f, "cost:       {}", helper.base_cost.display(self.notation))?;
-        write!(f, "production: {}/s", helper.paws_per_second.display(self.notation))?;
-        
-        if let Some(description) = &helper.description {
-            write!(f, "\n\n{description}")?;
-        }
-
-        Ok(())
+impl View for Helper {
+    fn view(&self, notation: Notation) -> Layout {
+        Layout::new(&self.name)
+            .row("path", [&self.path])
+            .row("cost", [self.base_cost.display(notation)])
+            .row("production", [self.paws_per_second.display(notation)])
+            .description(self.description.as_ref())
     }
 }

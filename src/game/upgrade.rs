@@ -1,4 +1,9 @@
-use super::{id::{Id, Path}, text::{Name, Description}, paws::{Paws, Notation}, info};
+use super::{
+    id::{Id, Path},
+    text::{Name, Description},
+    paws::{Paws, Notation},
+    view::{Layout, View},
+};
 use crate::decimal::{self, Decimal};
 use std::fmt::{self, Formatter, Display};
 use serde::Deserialize;
@@ -16,47 +21,19 @@ pub(crate) struct Upgrade {
     pub requirements: Vec<Requirement>,
 }
 
-impl Upgrade {
-    /// Returns an adapter that formats `self` as a detailed view.
-    /// 
-    /// `notation` controls how the [`Paws`] amounts are formatted.
-    #[must_use]
-    pub fn info(&self, notation: Notation) -> Info<'_> {
-        Info { upgrade: self, notation }
-    }
-}
+impl View for Upgrade {
+    fn view(&self, notation: Notation) -> Layout {
+        let requirements = self
+            .requirements
+            .iter()
+            .map(|req| req.display(notation));
 
-/// See [`Upgrade::info`].
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Info<'a> {
-    upgrade: &'a Upgrade,
-    notation: Notation,
-}
-
-impl Display for Info<'_> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let upgrade = self.upgrade;
-
-        writeln!(f, "{}", upgrade.name)?;
-        writeln!(f, "path:         {}", upgrade.path)?;
-        writeln!(f, "cost:         {}", upgrade.cost.display(self.notation))?;
-        write!(f, "effect:       {}", upgrade.effect.info(self.notation))?;
-
-        if !upgrade.requirements.is_empty() {
-            writeln!(f)?;
-            
-            let requirements = upgrade
-                .requirements
-                .iter()
-                .map(|req| req.info(self.notation));
-            info::write_section("requirements", requirements, f)?;
-        }
-
-        if let Some(description) = &upgrade.description {
-            write!(f, "\n\n{description}")?;
-        }
-
-        Ok(())
+        Layout::new(&self.name)
+            .row("path", [&self.path])
+            .row("cost", [self.cost.display(notation)])
+            .row("effect", [self.effect.display(notation)])
+            .row("requirements", requirements)
+            .description(self.description.as_ref())
     }
 }
 
@@ -81,18 +58,18 @@ pub(crate) enum Effect {
 }
 
 impl Effect {
-    fn info(&self, notation: Notation) -> EffectInfo<'_> {
-        EffectInfo { effect: self, notation }
+    fn display(&self, notation: Notation) -> EffectDisplay<'_> {
+        EffectDisplay { effect: self, notation }
     }
 }
 
 #[derive(Debug, Clone, Copy)]
-struct EffectInfo<'a> {
+struct EffectDisplay<'a> {
     effect: &'a Effect,
     notation: Notation,
 }
 
-impl Display for EffectInfo<'_> {
+impl Display for EffectDisplay<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.effect {
             Effect::Multiply { multiplier, production } => match production {
@@ -152,18 +129,18 @@ pub(crate) enum Requirement {
 }
 
 impl Requirement {
-    fn info(&self, notation: Notation) -> RequirementInfo<'_> {
-        RequirementInfo { requirement: self, notation }
+    fn display(&self, notation: Notation) -> RequirementDisplay<'_> {
+        RequirementDisplay { requirement: self, notation }
     }
 }
 
 #[derive(Debug, Clone, Copy)]
-struct RequirementInfo<'a> {
+struct RequirementDisplay<'a> {
     requirement: &'a Requirement,
     notation: Notation,
 }
 
-impl Display for RequirementInfo<'_> {
+impl Display for RequirementDisplay<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.requirement {
             Requirement::Owns { helper, count } => write!(f, "owns {count} of {helper}"),

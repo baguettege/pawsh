@@ -1,12 +1,13 @@
 use super::{
     id::{self, Namespace},
     text::{Name, Description},
+    view::{Layout, View},
     paws::Notation,
     helper::Helper,
     upgrade::Upgrade,
 };
 use crate::fs::{self, ReadError};
-use std::{collections::HashSet, fmt::{self, Formatter, Display}};
+use std::collections::HashSet;
 use thiserror::Error;
 use serde::Deserialize;
 
@@ -59,13 +60,26 @@ impl Bundle {
     pub fn upgrades(&self) -> &[Upgrade] {
         &self.upgrades
     }
+}
 
-    /// Returns an adapter that formats `self` as a detailed view.
-    /// 
-    /// `notation` controls how the [`Paws`](super::paws::Paws) amounts are formatted.
-    #[must_use]
-    pub fn info(&self, notation: Notation) -> Info<'_> {
-        Info { bundle: self, notation }
+impl View for Bundle {
+    fn view(&self, notation: Notation) -> Layout {
+        let metadata = &self.metadata;
+
+        let helpers = self
+            .helpers
+            .iter()
+            .map(|helper| helper.view(notation));
+        let upgrades = self
+            .upgrades
+            .iter()
+            .map(|upgrade| upgrade.view(notation));
+
+        Layout::new(&metadata.name)
+            .row("namespace", [&metadata.namespace])
+            .description(metadata.description.as_ref())
+            .section("helper", "helpers", helpers)
+            .section("upgrade", "upgrades", upgrades)
     }
 }
 
@@ -80,70 +94,6 @@ struct BundleRepr {
 
     #[serde(default, rename = "upgrade")]
     upgrades: Vec<Upgrade>,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Info<'a> {
-    bundle: &'a Bundle,
-    notation: Notation,
-}
-
-impl Display for Info<'_> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        fn write_section<'a, T, F, D>(
-            singular_title: &str,
-            plural_title: &str,
-            items: &'a [T],
-            info: F,
-            f: &mut Formatter<'_>,
-        ) -> fmt::Result
-        where
-            F: Fn(&'a T) -> D,
-            D: Display,
-        {
-            let count = items.len();
-
-            if count == 0 {
-                return Ok(());
-            }
-
-            let title = if count == 1 { singular_title } else { plural_title };
-            write!(f, "\n\n== {count} {title} ==")?;
-
-            for item in items {
-                write!(f, "\n\n{}", info(item))?;
-            }
-
-            Ok(())
-        }
-
-        let bundle = self.bundle;
-        let metadata = &bundle.metadata;
-
-        writeln!(f, "{}", metadata.name)?;
-        write!(f, "namespace: {}", metadata.namespace)?;
-
-        if let Some(description) = &metadata.description {
-            write!(f, "\n\n{description}")?;
-        }
-
-        write_section(
-            "helper",
-            "helpers",
-            &bundle.helpers,
-            |helper| helper.info(self.notation),
-            f,
-        )?;
-        write_section(
-            "upgrade",
-            "upgrades",
-            &bundle.upgrades,
-            |upgrade| upgrade.info(self.notation),
-            f,
-        )?;
-
-        Ok(())
-    }
 }
 
 /// Information about a [`Bundle`] itself.

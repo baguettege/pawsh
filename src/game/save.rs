@@ -1,13 +1,14 @@
 mod versioned;
-mod info;
 mod v1;
 
 // This must only export the latest version.
 pub(crate) use self::v1::{Save, Metadata};
 
 use self::versioned::Versioned;
+use super::{view::{Layout, View}, paws::Notation};
 use crate::fs::{self, ReadError, WriteError};
 use std::path::Path;
+use jiff::tz::TimeZone;
 
 impl Save {
     /// Loads a [`Save`] from the JSON file at `path`, migrating it to the latest version.
@@ -20,6 +21,36 @@ impl Save {
         // Saves are small, so cloning is cheaper than maintaining a borrowed twin of `Versioned`.
         let versioned = Versioned::latest(self.clone());
         fs::write_json(path, &versioned)
+    }
+}
+
+impl View for Save {
+    fn view(&self, notation: Notation) -> Layout {
+        const TIME_FORMAT: &str = "%B %-d %Y at %H:%M:%S";
+
+        let metadata = &self.metadata;
+        let tz = TimeZone::system();
+
+        let created_at = metadata
+            .created_at
+            .to_zoned_datetime(tz.clone())
+            .strftime(TIME_FORMAT);
+        let last_played_at = metadata
+            .last_played_at
+            .to_zoned_datetime(tz)
+            .strftime(TIME_FORMAT);
+
+        let helpers = self
+            .helpers
+            .iter()
+            .map(|(helper, owned)| format!("{owned} × {helper}"));
+
+        Layout::new(&metadata.name)
+            .row("created", [created_at])
+            .row("last played", [last_played_at])
+            .row("paws", [self.paws.display(notation)])
+            .row("helpers", helpers)
+            .row("upgrades", &self.upgrades)
     }
 }
 
