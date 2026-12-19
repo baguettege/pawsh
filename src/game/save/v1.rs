@@ -7,7 +7,7 @@ use jiff::Timestamp;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Save {
-    pub meta: Meta,
+    pub metadata: Metadata,
 
     /// The current amount of paws.
     pub paws: Paws,
@@ -22,7 +22,7 @@ pub(crate) struct Save {
 /// Information about a save itself.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct Meta {
+pub(crate) struct Metadata {
     pub name: Name,
     pub created_at: Timestamp,
     pub last_played_at: Timestamp,

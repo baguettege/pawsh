@@ -3,7 +3,7 @@ mod info;
 mod v1;
 
 // This must only export the latest version.
-pub(crate) use self::v1::{Save, Meta};
+pub(crate) use self::v1::{Save, Metadata};
 
 use self::versioned::Versioned;
 use crate::fs::{self, ReadError, WriteError};

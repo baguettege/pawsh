@@ -26,7 +26,7 @@ impl Info<'_> {
 impl Display for Info<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         let save = self.save;
-        let meta = &save.meta;
+        let meta = &save.metadata;
 
         let tz = TimeZone::system();
         let created_at = meta
