@@ -207,3 +207,106 @@ impl Display for Section {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Layout, Row, Section};
+    use unicode_width::UnicodeWidthStr;
+
+    fn layout() -> Layout {
+        Layout::new(&"Kitten".parse().unwrap())
+    }
+
+    #[test]
+    fn parts_print_in_fixed_order_regardless_of_call_order() {
+        let out = layout()
+            .section("helper", "helpers", ["section"])
+            .description(Some(&"description".parse().unwrap()))
+            .row("key", ["row"])
+            .to_string();
+
+        let position = |needle: &str| out.find(needle).unwrap();
+        assert!(out.starts_with("Kitten"));
+        assert!(position("row") < position("description"));
+        assert!(position("description") < position("section"));
+    }
+
+    #[test]
+    fn output_has_no_leading_or_trailing_whitespace() {
+        let out = layout()
+            .row("key", ["a", "b"])
+            .description(Some(&"description".parse().unwrap()))
+            .section("helper", "helpers", ["meow"])
+            .to_string();
+
+        assert_eq!(out, out.trim());
+    }
+
+    #[test]
+    fn empty_rows_and_sections_are_omitted() {
+        fn no_values() -> Vec<&'static str> {
+            Vec::new()
+        }
+
+        let out = layout()
+            .row("key", no_values())
+            .section("helper", "helpers", no_values())
+            .to_string();
+
+        assert_eq!(out, layout().to_string());
+    }
+
+    #[test]
+    fn row_values_line_up_under_the_first() {
+        let row = Row::new("helpers", ["first", "second", "third"]).to_string();
+        let lines = row.lines().collect::<Vec<_>>();
+        
+        let column = lines[0].find("first").unwrap();
+        assert_eq!(lines[1].find("second"), Some(column));
+        assert_eq!(lines[2].find("third"), Some(column));
+    }
+
+    #[test]
+    fn rows_keep_the_order_they_were_added() {
+        let out = layout()
+            .row("one", ["1"])
+            .row("zero", ["0"])
+            .to_string();
+
+        let position = |needle: &str| out.find(needle).unwrap();
+        assert!(position("zero:") > position("one:"));
+    }
+
+    #[test]
+    fn section_heading_counts_and_pluralizes_by_item_count() {
+        fn heading(items: &[&str]) -> String {
+            Section::new("helper", "helpers", items.iter().copied()).heading
+        }
+
+        assert_eq!(heading(&["a"]), "1 helper");
+        assert_eq!(heading(&["a", "b"]), "2 helpers");
+    }
+
+    #[test]
+    fn section_heading_is_padded_symmetrically_with_a_minimum() {
+        for title in ["a", "helpers", "a much longer heading than the minimum width"] {
+            let section = Section::new(title, title, ["item"]).to_string();
+            let line = section.lines().next().unwrap();
+
+            // `=` is one column wide, so we don't require `UnicodeWidthStr::width`.
+            let left = line
+                .chars()
+                .take_while(|&c| c == '=')
+                .count();
+            let right = line
+                .chars()
+                .rev()
+                .take_while(|&c| c == '=')
+                .count();
+
+            assert!(left >= 2 && right >= 2, "{line}");
+            assert!(left.abs_diff(right) <= 1, "{line}");
+            assert!(line.width() >= Section::MIN_HEADING_WIDTH, "{line}");
+        }
+    }
+}
