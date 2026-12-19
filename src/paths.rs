@@ -106,16 +106,16 @@ impl Paths {
 impl Display for Paths {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         writeln!(f, "config directory: {}", self.config_dir().display())?;
-        writeln!(f, "data directory:   {}", self.data_dir().display())?;
-        writeln!(f, "state directory:  {}", self.state_dir().display())?;
+        writeln!(f, "data directory: {}", self.data_dir().display())?;
+        writeln!(f, "state directory: {}", self.state_dir().display())?;
 
         writeln!(f)?;
 
-        writeln!(f, "config:           {}", self.config_file().display())?;
-        writeln!(f, "saves:            {}", self.saves_dir().display())?;
-        writeln!(f, "bundles:          {}", self.bundles_dir().display())?;
-        writeln!(f, "logs:             {}", self.logs_dir().display())?;
-        write!(f, "latest save:      {}", self.latest_save_file().display())?;
+        writeln!(f, "config: {}", self.config_file().display())?;
+        writeln!(f, "saves: {}", self.saves_dir().display())?;
+        writeln!(f, "bundles: {}", self.bundles_dir().display())?;
+        writeln!(f, "logs: {}", self.logs_dir().display())?;
+        write!(f, "latest save: {}", self.latest_save_file().display())?;
 
         Ok(())
     }
