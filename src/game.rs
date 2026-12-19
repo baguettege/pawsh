@@ -8,3 +8,5 @@ pub(crate) mod bundle;
 pub(crate) mod config;
 pub(crate) mod content;
 pub(crate) mod save;
+
+mod state;
