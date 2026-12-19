@@ -116,3 +116,72 @@ pub(crate) enum LoadError {
     #[error(transparent)]
     Read(#[from] ReadError),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Bundle, LoadError};
+
+    fn load(bundle_string: &str) -> Result<Bundle, LoadError> {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("bundle.toml");
+        std::fs::write(&path, bundle_string).unwrap();
+        Bundle::load(&path)
+    }
+
+    fn bundle(body: &str) -> String {
+        format!(r#"
+            [bundle]
+            namespace = "pawsh-test"
+            name = "Pawsh Test"
+
+            {body}
+        "#)
+    }
+
+    fn helper(path: &str) -> String {
+        format!(r#"
+            [[helper]]
+            path = "{path}"
+            name = "{path}"
+            base_cost = 60
+            paws_per_second = 1
+        "#)
+    }
+
+    fn upgrade(path: &str) -> String {
+        format!(r#"
+            [[upgrade]]
+            path = "{path}"
+            name = "{path}"
+            cost = 100
+            effect = {{ type = "multiply", multiplier = 1.01, production = "clicks" }}
+        "#)
+    }
+
+    #[test]
+    fn rejects_duplicate_helper_paths() {
+        let helper = helper("kitten");
+        let error = load(&bundle(&format!("{helper}{helper}"))).unwrap_err();
+        assert!(matches!(error, LoadError::DuplicatePath { .. }));
+    }
+
+    #[test]
+    fn rejects_duplicate_upgrade_paths() {
+        let upgrade = upgrade("warmer-mittens");
+        let error = load(&bundle(&format!("{upgrade}{upgrade}"))).unwrap_err();
+        assert!(matches!(error, LoadError::DuplicatePath { .. }));
+    }
+
+    #[test]
+    fn helpers_and_upgrades_share_one_path_space() {
+        let body = format!("{}{}", helper("same-path"), upgrade("same-path"));
+        let error = load(&bundle(&body)).unwrap_err();
+        assert!(matches!(error, LoadError::DuplicatePath { .. }));
+    }
+
+    #[test]
+    fn accepts_distinct_paths() {
+        let body = format!("{}{}", helper("kitten"), upgrade("warmer-mittens"));
+        assert!(load(&bundle(&body)).is_ok());
+    }
+}
