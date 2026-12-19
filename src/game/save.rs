@@ -22,3 +22,54 @@ impl Save {
         fs::write_json(path, &versioned)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::decimal::Decimal;
+    use super::{Save, Metadata, super::paws::Paws};
+    use std::{path::Path, num::NonZeroU32};
+
+    fn sample_save() -> Save {
+        Save {
+            metadata: Metadata {
+                name: "my-save".parse().unwrap(),
+                created_at: "2026-01-01T00:00:00Z".parse().unwrap(),
+                last_played_at: "2026-01-02T00:00:00Z".parse().unwrap(),
+            },
+            paws: Paws { amount: Decimal::new(12.42, 0) },
+            helpers: [("pawsh:kitten".parse().unwrap(), NonZeroU32::new(3).unwrap())].into(),
+            upgrades: ["pawsh:warmer-paws".parse().unwrap()].into(),
+        }
+    }
+
+    #[test]
+    fn write_then_load_round_trips() {
+        let save = sample_save();
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("save.json");
+
+        save.write(&path).unwrap();
+        assert_eq!(Save::load(&path).unwrap(), save);
+    }
+
+    #[test]
+    fn old_saves_still_load() {
+        let expected = sample_save();
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+
+        let mut count = 0usize;
+
+        for entry in std::fs::read_dir(&fixtures).unwrap() {
+            let path = entry.unwrap().path();
+
+            let save = Save::load(&path)
+                .unwrap_or_else(|e| panic!("failed to load fixture {}: {e}", path.display()));
+            assert_eq!(save, expected, "fixture {} decoded to a different save", path.display());
+
+            count += 1;
+        }
+
+        assert!(count > 0, "no fixtures found in {}", fixtures.display());
+    }
+}
