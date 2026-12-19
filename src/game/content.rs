@@ -1,4 +1,9 @@
-use super::{id::Namespace, bundle::{self, Bundle}};
+use super::{
+    id::{Id, Namespace},
+    helper::Helper,
+    upgrade::Upgrade,
+    bundle::{self, Bundle},
+};
 use crate::fs::{self, ReadError};
 use std::collections::HashSet;
 use thiserror::Error;
@@ -34,6 +39,21 @@ impl Content {
 
         Ok(Content { bundles: bundles.into_boxed_slice() })
     }
+
+    /// Returns the `T` with the given `id`, if any loaded bundle provides it.
+    #[must_use]
+    pub fn get<'a, T: Lookup>(&'a self, id: &Id) -> Option<&'a T> {
+        T::lookup(self, id)
+    }
+}
+
+impl Content {
+    /// Returns the bundle with the given `namespace`.
+    fn bundle<'a>(&'a self, namespace: &Namespace) -> Option<&'a Bundle> {
+        self.bundles
+            .iter()
+            .find(|&bundle| bundle.metadata().namespace == *namespace)
+    }
 }
 
 #[derive(Debug, Error)]
@@ -46,6 +66,35 @@ pub(crate) enum LoadError {
 
     #[error(transparent)]
     Read(#[from] ReadError),
+}
+
+/// A kind of content that can be looked up by [`Id`].
+/// 
+/// Implement this for each kind of item a bundle can provide, so that
+/// [`Content::get`] works for it.
+pub(crate) trait Lookup {
+    /// Returns the item in `content` with the givne `id`, if any.
+    fn lookup<'a>(content: &'a Content, id: &Id) -> Option<&'a Self>;
+}
+
+impl Lookup for Helper {
+    fn lookup<'a>(content: &'a Content, id: &Id) -> Option<&'a Self> {
+        content
+            .bundle(&id.namespace)?
+            .helpers()
+            .iter()
+            .find(|&helper| helper.path == id.path)
+    }
+}
+
+impl Lookup for Upgrade {
+    fn lookup<'a>(content: &'a Content, id: &Id) -> Option<&'a Self> {
+        content
+            .bundle(&id.namespace)?
+            .upgrades()
+            .iter()
+            .find(|&upgrade| upgrade.path == id.path)
+    }
 }
 
 #[cfg(test)]
