@@ -10,9 +10,5 @@ use serde::{Serialize, Deserialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
 pub(crate) struct Paws {
-    amount: Decimal,
-}
-
-impl Paws {
-    pub const ZERO: Self = Self { amount: Decimal::ZERO };
+    pub amount: Decimal,
 }
