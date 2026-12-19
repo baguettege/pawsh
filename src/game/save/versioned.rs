@@ -22,7 +22,7 @@ impl Versioned {
     /// data, switch it to [`TryFrom`] and make this return a [`Result`].
     pub fn into_latest(self) -> Save {
         match self {
-            Self::V1(save) => return save,
+            Self::V1(save) => save,
         }
     }
 }
