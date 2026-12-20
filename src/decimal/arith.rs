@@ -5,7 +5,7 @@ impl Decimal {
     /// Computes `self^n`.
     #[must_use]
     pub fn powu(self, n: u32) -> Self {
-        pow(self, u64::from(n), Self::from_f64(1.0))
+        pow(self, u64::from(n), Self::ONE)
     }
 }
 
