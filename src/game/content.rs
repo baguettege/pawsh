@@ -42,14 +42,14 @@ impl Content {
 
     /// Returns the `T` with the given `id`, if any loaded bundle provides it.
     #[must_use]
-    pub fn get<'a, T: Lookup>(&'a self, id: &Id) -> Option<&'a T> {
+    pub fn get<T: Lookup>(&self, id: &Id) -> Option<&T> {
         T::lookup(self, id)
     }
 }
 
 impl Content {
     /// Returns the bundle with the given `namespace`.
-    fn bundle<'a>(&'a self, namespace: &Namespace) -> Option<&'a Bundle> {
+    fn bundle(&self, namespace: &Namespace) -> Option<&Bundle> {
         self.bundles
             .iter()
             .find(|&bundle| bundle.metadata().namespace == *namespace)
