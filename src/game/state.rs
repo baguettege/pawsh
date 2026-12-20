@@ -52,18 +52,6 @@ impl State {
 }
 
 impl State {
-    /// Returns how many copies of `helper` are owned.
-    #[must_use]
-    pub fn owned(&self, helper: &Id) -> u32 {
-        self.helpers.get(helper).map_or(0, |n| n.get())
-    }
-
-    /// Returns whether `upgrade` has been bought.
-    #[must_use]
-    pub fn has_upgrade(&self, upgrade: &Id) -> bool {
-        self.upgrades.contains(upgrade)
-    }
-
     /// Adds `amount` to the current paws.
     pub fn add_paws(&mut self, amount: Paws) {
         self.paws += amount;
@@ -83,12 +71,24 @@ impl State {
         }
     }
 
+    /// Returns how many copies of `helper` are owned.
+    #[must_use]
+    pub fn owned(&self, helper: &Id) -> u32 {
+        self.helpers.get(helper).map_or(0, |n| n.get())
+    }
+
     /// Records one more copy of `helper`.
     pub fn add_helper(&mut self, helper: Id) {
         self.helpers
             .entry(helper)
             .and_modify(|count| *count = count.saturating_add(1))
             .or_insert(NonZeroU32::MIN);
+    }
+
+    /// Returns whether `upgrade` is owned.
+    #[must_use]
+    pub fn has_upgrade(&self, upgrade: &Id) -> bool {
+        self.upgrades.contains(upgrade)
     }
 
     /// Records `upgrade` as bought. Returns `false` if it already was.
