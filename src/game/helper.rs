@@ -5,7 +5,6 @@ use super::{
     paws::{Paws, Notation},
 };
 use crate::decimal::Decimal;
-use std::num::NonZeroU32;
 use serde::Deserialize;
 
 /// A purchasable source of passive [`Paws`] income.

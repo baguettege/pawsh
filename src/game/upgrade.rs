@@ -2,7 +2,7 @@ mod effect;
 mod requirement;
 
 pub(crate) use self::{
-    effect::{Effect, Production, Multiplier},
+    effect::{Effect, Production},
     requirement::Requirement,
 };
 
