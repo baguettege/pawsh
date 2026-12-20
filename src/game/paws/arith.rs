@@ -9,10 +9,11 @@ impl Paws {
         (self >= rhs).then(|| Self { amount: self.amount - rhs.amount })
     }
 
-    /// Performs the operation `self - rhs`, saturating the result to zero if `rhs > self`.
+    /// Performs the operation `self - rhs`, saturating the result to
+    /// [`ZERO`](Self::ZERO) if `rhs > self`.
     #[must_use]
     pub fn saturating_sub(self, rhs: Self) -> Self {
-        self.checked_sub(rhs).unwrap_or(Self { amount: Decimal::ZERO })
+        self.checked_sub(rhs).unwrap_or(Self::ZERO)
     }
 }
 
