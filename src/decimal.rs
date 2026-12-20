@@ -76,6 +76,17 @@ impl Decimal {
         Self { significand: Significand::new(significand), exponent }
     }
 
+    /// Creates a value equal to `value`, with no exponent.
+    /// 
+    /// # Panics
+    /// 
+    /// Panics if `value` is non-finite or negative.
+    #[must_use]
+    #[track_caller]
+    pub const fn from_f64(value: f64) -> Self {
+        Self::new(value, 0)
+    }
+
     #[must_use]
     pub fn exponent(&self) -> i64 {
         self.exponent
