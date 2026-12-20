@@ -10,6 +10,7 @@ pub(crate) mod content;
 pub(crate) mod save;
 
 mod state;
+mod session;
 
 use self::{
     id::Id,
