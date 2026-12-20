@@ -107,3 +107,73 @@ impl Game {
             ))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        Game,
+        super::{paws::Paws, config::Config, testing::{content_with, save_with}},
+    };
+    use crate::decimal::Decimal;
+
+    #[test]
+    fn helper_multipliers_stack_multiplicatively_and_only_affect_their_target() {
+        let content = content_with(r#"
+            [[helper]]
+            path = "kitten"
+            name = "Kitten"
+            base_cost = 10
+            paws_per_second = 1
+
+            [[helper]]
+            path = "cat"
+            name = "Cat"
+            base_cost = 10
+            paws_per_second = 1
+
+            [[upgrade]]
+            path = "double-purr"
+            name = "Double Purr"
+            cost = 1
+            effect = { type = "multiply", multiplier = 2, production = { helper = "test:kitten" } }
+
+            [[upgrade]]
+            path = "triple-purr"
+            name = "Triple Purr"
+            cost = 1
+            effect = { type = "multiply", multiplier = 3, production = { helper = "test:kitten" } }
+        "#);
+        let save = save_with(
+            0.0,
+            &[("test:kitten", 2), ("test:cat", 1)],
+            &["test:double-purr", "test:triple-purr"],
+        );
+        let game = Game::new(Config::default(), content, save).unwrap();
+
+        // Kitten: 2 * 1 * 2 * 3 = 12
+        // Cat: 1 * 1 = 1
+        assert_eq!(game.paws_per_second(), Paws { amount: Decimal::from_f64(13.0) });
+    }
+
+    #[test]
+    fn click_multipliers_stack_multiplicatively() {
+        let content = content_with(r#"
+            [[upgrade]]
+            path = "soft-paws"
+            name = "Soft Paws"
+            cost = 1
+            effect = { type = "multiply", multiplier = 2, production = "clicks" }
+
+            [[upgrade]]
+            path = "sharp-claws"
+            name = "Sharp Claws"
+            cost = 1
+            effect = { type = "multiply", multiplier = 3, production = "clicks" }
+        "#);
+        let save = save_with(0.0, &[], &["test:soft-paws", "test:sharp-claws"]);
+        let game = Game::new(Config::default(), content, save).unwrap();
+
+        // 1 * 2 * 3 = 6
+        assert_eq!(game.paws_per_click(), Paws { amount: Decimal::from_f64(6.0) });
+    }
+}
