@@ -1,5 +1,5 @@
 use super::{
-    id::{Id, Namespace},
+    id::{self, Id, Namespace},
     helper::Helper,
     upgrade::Upgrade,
     bundle::{self, Bundle},
@@ -42,12 +42,23 @@ impl Content {
 
     /// Returns the `T` with the given `id`, if any loaded bundle provides it.
     #[must_use]
-    pub fn get<T: Lookup>(&self, id: &Id) -> Option<&T> {
-        T::lookup(self, id)
+    pub fn get<T: Item>(&self, id: &Id) -> Option<&T> {
+        T::in_bundle(self.bundle(&id.namespace)?)
+            .iter()
+            .find(|&item| item.path() == &id.path)
     }
-}
 
-impl Content {
+    /// Returns every `T` provided by the loaded bundles, paired with its [`Namespace`].
+    pub fn all<'a, T: Item + 'a>(&'a self) -> impl Iterator<Item = (&'a Namespace, &'a T)> {
+        self.bundles.iter().flat_map(|bundle| {
+            let namespace = &bundle.metadata().namespace;
+
+            T::in_bundle(bundle)
+                .iter()
+                .map(move |item| (namespace, item))
+        })
+    }
+
     /// Returns the bundle with the given `namespace`.
     fn bundle(&self, namespace: &Namespace) -> Option<&Bundle> {
         self.bundles
@@ -68,32 +79,31 @@ pub(crate) enum LoadError {
     Read(#[from] ReadError),
 }
 
-/// A kind of content that can be looked up by [`Id`].
-/// 
-/// Implement this for each kind of item a bundle can provide, so that
-/// [`Content::get`] works for it.
-pub(crate) trait Lookup {
-    /// Returns the item in `content` with the givne `id`, if any.
-    fn lookup<'a>(content: &'a Content, id: &Id) -> Option<&'a Self>;
+/// A kind of item that bundles provide.
+pub(crate) trait Item: Sized {
+    /// Returns the items of this kind in `bundle`.
+    fn in_bundle(bundle: &Bundle) -> &[Self];
+
+    fn path(&self) -> &id::Path;
 }
 
-impl Lookup for Helper {
-    fn lookup<'a>(content: &'a Content, id: &Id) -> Option<&'a Self> {
-        content
-            .bundle(&id.namespace)?
-            .helpers()
-            .iter()
-            .find(|&helper| helper.path == id.path)
+impl Item for Helper {
+    fn in_bundle(bundle: &Bundle) -> &[Self] {
+        bundle.helpers()
+    }
+
+    fn path(&self) -> &id::Path {
+        &self.path
     }
 }
 
-impl Lookup for Upgrade {
-    fn lookup<'a>(content: &'a Content, id: &Id) -> Option<&'a Self> {
-        content
-            .bundle(&id.namespace)?
-            .upgrades()
-            .iter()
-            .find(|&upgrade| upgrade.path == id.path)
+impl Item for Upgrade {
+    fn in_bundle(bundle: &Bundle) -> &[Self] {
+        bundle.upgrades()
+    }
+
+    fn path(&self) -> &id::Path {
+        &self.path
     }
 }
 
