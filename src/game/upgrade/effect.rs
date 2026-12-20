@@ -28,14 +28,14 @@ impl Effect {
     /// description, such as `+5/s per pawsh:kitten`.
     ///
     /// `notation` controls how [`Paws`] amounts are formatted.
-    pub(super) fn display(&self, notation: Notation) -> Display<'_> {
+    pub fn display(&self, notation: Notation) -> Display<'_> {
         Display { effect: self, notation }
     }
 }
 
 /// See [`Effect::display`].
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Display<'a> {
+pub(crate) struct Display<'a> {
     effect: &'a Effect,
     notation: Notation,
 }

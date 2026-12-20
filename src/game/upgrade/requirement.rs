@@ -18,14 +18,14 @@ impl Requirement {
     /// description, such as `owns 5 of pawsh:kitten`.
     ///
     /// `notation` controls how [`Paws`] amounts are formatted.
-    pub(super) fn display(&self, notation: Notation) -> Display<'_> {
+    pub fn display(&self, notation: Notation) -> Display<'_> {
         Display { requirement: self, notation }
     }
 }
 
 /// See [`Requirement::display`].
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Display<'a> {
+pub(crate) struct Display<'a> {
     requirement: &'a Requirement,
     notation: Notation,
 }
