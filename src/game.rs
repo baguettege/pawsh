@@ -12,6 +12,7 @@ pub(crate) mod save;
 mod state;
 mod session;
 mod economy;
+mod shop;
 
 use self::{
     id::Id,
