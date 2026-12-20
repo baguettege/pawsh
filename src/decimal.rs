@@ -9,7 +9,7 @@ pub(crate) use self::fmt::Notation;
 
 use self::significand::Significand;
 
-/// A non-negative, finite number stored as `significand × 10^exponent`.
+/// A non-negative number stored as `significand × 10^exponent`.
 /// 
 /// The value is either zero (both significand and exponent are zero), or
 /// `significand` is in `1.0..10.0`. Precision is that of an [`f64`] significand.
