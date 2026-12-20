@@ -1,4 +1,4 @@
-use super::super::{id::Id, paws::{Paws, Notation}};
+use super::super::{id::Id, paws::Notation};
 use std::fmt::{self, Formatter};
 use serde::Deserialize;
 
@@ -11,9 +11,6 @@ pub(crate) enum Requirement {
         helper: Id,
         count: u32,
     },
-
-    /// The player has earned at least `amount` paws in total.
-    Earned { amount: Paws },
 }
 
 impl Requirement {
@@ -37,7 +34,6 @@ impl fmt::Display for Display<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.requirement {
             Requirement::Owns { helper, count } => write!(f, "owns {count} of {helper}"),
-            Requirement::Earned { amount } => write!(f, "earned {} in total", amount.display(self.notation)),
         }
     }
 }
