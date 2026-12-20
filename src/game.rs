@@ -13,6 +13,7 @@ mod state;
 mod session;
 mod economy;
 mod shop;
+mod available;
 
 use self::{
     id::Id,
