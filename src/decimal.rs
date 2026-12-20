@@ -35,6 +35,8 @@ impl Decimal {
         exponent: i64::MAX,
     };
 
+    pub const ONE: Self = Self::from_f64(1.0);
+
     /// Creates a value equal to `significand × 10^exponent`.
     /// 
     /// The result is normalized so that its stored significand is in `1.0..10.0`
