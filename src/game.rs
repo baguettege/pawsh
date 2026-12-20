@@ -11,6 +11,7 @@ pub(crate) mod save;
 
 mod state;
 mod session;
+mod economy;
 
 use self::{
     id::Id,
