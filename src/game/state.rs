@@ -39,13 +39,11 @@ impl State {
     }
 
     /// Returns the [`Id`]s of the helpers owned, in sorted order.
-    #[must_use]
     pub fn helper_ids(&self) -> impl Iterator<Item = &Id> {
         self.helpers.keys()
     }
 
     /// Returns the [`Id`]s of the upgrades bought, in sorted order.
-    #[must_use]
     pub fn upgrade_ids(&self) -> impl Iterator<Item = &Id> {
         self.upgrades.iter()
     }
