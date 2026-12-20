@@ -33,7 +33,7 @@ pub(crate) struct Display<'a> {
 impl fmt::Display for Display<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.requirement {
-            Requirement::Owns { helper, count } => write!(f, "owns {count} of {helper}"),
+            Requirement::Owns { helper, count } => write!(f, "own {count} of {helper}"),
         }
     }
 }
