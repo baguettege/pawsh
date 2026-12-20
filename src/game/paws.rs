@@ -12,3 +12,7 @@ use serde::{Serialize, Deserialize};
 pub(crate) struct Paws {
     pub amount: Decimal,
 }
+
+impl Paws {
+    pub const ZERO: Self = Self { amount: Decimal::ZERO };
+}
