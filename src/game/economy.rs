@@ -29,9 +29,8 @@ impl Game {
 
     /// Returns the paws produced per second by all owned helpers.
     /// 
-    /// Each helper contributes its base rate times the number owned. Only
-    /// effects that target that helper apply its contribution. Additions
-    /// are applied first, then multiplications.
+    /// Each helper contributes its base rate times the number owned, scaled by
+    /// the multipliers of the owned upgrades that target it.
     #[must_use]
     pub fn paws_per_second(&self) -> Paws {
         let mut total = Paws::ZERO;
@@ -40,7 +39,6 @@ impl Game {
             let helper = self.owned_helper(helper_id);
             let owned = self.state.owned(helper_id);
 
-            let mut added = Paws::ZERO;
             let mut multiplier = Decimal::ONE;
 
             for upgrade_id in self.state.upgrade_ids() {
@@ -51,16 +49,11 @@ impl Game {
                         multiplier: mul,
                         production: Production::Helper(target),
                     } if target == helper_id => multiplier *= mul.as_decimal(),
-                    Effect::Add {
-                        amount,
-                        production: Production::Helper(target),
-                    } if target == helper_id => added += *amount,
                     _ => {}
                 }
             }
 
-            let base = helper.paws_per_second * Decimal::from_f64(f64::from(owned));
-            total += (base + added) * multiplier;
+            total += helper.paws_per_second * multiplier * Decimal::from_f64(f64::from(owned));
         }
         
         total
@@ -68,10 +61,9 @@ impl Game {
 
     /// Returns the paws earned per click.
     /// 
-    /// Additions from click effects are applied first, then multiplications.
+    /// This is one paw, scaled by the multipliers of the owned upgrades that target clicks.
     #[must_use]
     pub fn paws_per_click(&self) -> Paws {
-        let mut added = Paws { amount: Decimal::ONE };
         let mut multiplier = Decimal::ONE;
 
         for id in self.state.upgrade_ids() {
@@ -82,15 +74,11 @@ impl Game {
                     multiplier: mul,
                     production: Production::Clicks,
                 } => multiplier *= mul.as_decimal(),
-                Effect::Add {
-                    amount,
-                    production: Production::Clicks,
-                } => added += *amount,
                 _ => {}
             }
         }
 
-        added * multiplier
+        Paws { amount: Decimal::ONE } * multiplier
     }
 
     /// # Panics

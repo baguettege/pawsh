@@ -12,20 +12,11 @@ pub(crate) enum Effect {
         multiplier: Multiplier,
         production: Production,
     },
-
-    /// Adds `amount` to the paws produced by `production`.
-    /// 
-    /// The amount is per click for [`Clicks`](Production::Clicks), and per
-    /// second for [`Helper`](Production::Helper).
-    Add {
-        amount: Paws,
-        production: Production,
-    },
 }
 
 impl Effect {
     /// Returns an adapter that formats `self` as a short, single-line
-    /// description, such as `+5/s per pawsh:kitten`.
+    /// description, such as `1.01x paws from pawsh:kitten`.
     ///
     /// `notation` controls how [`Paws`] amounts are formatted.
     pub fn display(&self, notation: Notation) -> Display<'_> {
@@ -46,14 +37,6 @@ impl fmt::Display for Display<'_> {
             Effect::Multiply { multiplier, production } => match production {
                 Production::Clicks => write!(f, "{multiplier} paws from clicks"),
                 Production::Helper(helper) => write!(f, "{multiplier} paws from {helper}"),
-            }
-            Effect::Add { amount, production } => {
-                let amount = amount.display(self.notation);
-
-                match production {
-                    Production::Clicks => write!(f, "+{amount} per click"),
-                    Production::Helper(helper) => write!(f, "+{amount}/s per {helper}"),
-                }
             }
         }
     }
