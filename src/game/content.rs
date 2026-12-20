@@ -42,14 +42,14 @@ impl Content {
 
     /// Returns the `T` with the given `id`, if any loaded bundle provides it.
     #[must_use]
-    pub fn get<T: Item>(&self, id: &Id) -> Option<&T> {
+    pub(super) fn get<T: Item>(&self, id: &Id) -> Option<&T> {
         T::in_bundle(self.bundle(&id.namespace)?)
             .iter()
             .find(|&item| item.path() == &id.path)
     }
 
     /// Returns every `T` provided by the loaded bundles, paired with its [`Namespace`].
-    pub fn all<'a, T: Item + 'a>(&'a self) -> impl Iterator<Item = (&'a Namespace, &'a T)> {
+    pub(super) fn all<'a, T: Item + 'a>(&'a self) -> impl Iterator<Item = (&'a Namespace, &'a T)> {
         self.bundles.iter().flat_map(|bundle| {
             let namespace = &bundle.metadata().namespace;
 
@@ -80,7 +80,7 @@ pub(crate) enum LoadError {
 }
 
 /// A kind of item that bundles provide.
-pub(crate) trait Item: Sized {
+pub(super) trait Item: Sized {
     /// Returns the items of this kind in `bundle`.
     fn in_bundle(bundle: &Bundle) -> &[Self];
 
