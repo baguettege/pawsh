@@ -21,6 +21,12 @@ impl Game {
         self.since_last_save += elapsed;
     }
 
+    /// Returns the amount of paws the player currently has.
+    #[must_use]
+    pub fn paws(&self) -> Paws {
+        self.state.paws()
+    }
+
     /// Returns the paws produced per second by all owned helpers.
     /// 
     /// Each helper contributes its base rate times the number owned. Only
