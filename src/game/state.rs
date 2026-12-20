@@ -94,3 +94,15 @@ impl State {
         self.upgrades.insert(upgrade)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{State, super::testing::save_with};
+
+    #[test]
+    fn save_round_trips() {
+        let save = save_with(0.0, &[("test:kitten", 12)], &["test:warmer-mittens"]);
+        let (metadata, state) = State::from_save(save.clone());
+        assert_eq!(state.to_save(metadata), save);
+    }
+}
