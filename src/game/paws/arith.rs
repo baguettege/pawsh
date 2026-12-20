@@ -8,6 +8,12 @@ impl Paws {
     pub fn checked_sub(self, rhs: Self) -> Option<Self> {
         (self >= rhs).then(|| Self { amount: self.amount - rhs.amount })
     }
+
+    /// Performs the operation `self - rhs`, saturating the result to zero if `rhs > self`.
+    #[must_use]
+    pub fn saturating_sub(self, rhs: Self) -> Self {
+        self.checked_sub(rhs).unwrap_or(Self { amount: Decimal::ZERO })
+    }
 }
 
 impl Add for Paws {
