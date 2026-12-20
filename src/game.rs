@@ -15,6 +15,9 @@ mod economy;
 mod shop;
 mod available;
 
+#[cfg(test)]
+mod testing;
+
 use self::{
     id::Id,
     helper::Helper,
