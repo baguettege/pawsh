@@ -29,3 +29,33 @@ impl Game {
         self.since_last_save = Duration::ZERO;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        Game,
+        super::{
+            config::{Autosave, Config},
+            testing::{content_with, save_with},
+        },
+    };
+    use std::{num::NonZeroU64, time::Duration};
+
+    #[test]
+    fn autosave_is_due_at_the_interval_and_resets_when_marked_saved() {
+        let config = Config {
+            autosave: Autosave::Seconds(NonZeroU64::new(30).unwrap()),
+            ..Default::default()
+        };
+        let mut game = Game::new(config, content_with(""), save_with(0.0, &[], &[])).unwrap();
+
+        game.tick(Duration::from_secs(29));
+        assert!(!game.autosave_due());
+
+        game.tick(Duration::from_secs(1));
+        assert!(game.autosave_due());
+
+        game.mark_saved();
+        assert!(!game.autosave_due());
+    }
+}
