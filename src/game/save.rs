@@ -69,7 +69,7 @@ mod tests {
                 created_at: "2026-01-01T00:00:00Z".parse().unwrap(),
                 last_played_at: "2026-01-02T00:00:00Z".parse().unwrap(),
             },
-            paws: Paws { amount: Decimal::new(12.42, 0) },
+            paws: Paws { amount: Decimal::from_f64(12.42) },
             helpers: [("pawsh:kitten".parse().unwrap(), NonZeroU32::new(3).unwrap())].into(),
             upgrades: ["pawsh:warmer-paws".parse().unwrap()].into(),
         }

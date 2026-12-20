@@ -44,7 +44,7 @@ impl de::Visitor<'_> for DeVisitor {
             return Err(E::invalid_value(Unexpected::Float(value), &self));
         }
 
-        Ok(Decimal::new(value, 0))
+        Ok(Decimal::from_f64(value))
     }
 
     fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E>

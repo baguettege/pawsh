@@ -31,7 +31,7 @@ impl fmt::Display for Display {
             Notation::Manual(notation) => notation,
         };
 
-        let unit = if amount == Decimal::new(1.0, 0) {
+        let unit = if amount == Decimal::from_f64(1.0) {
             "paw"
         } else {
             "paws"

@@ -25,7 +25,7 @@ pub(crate) struct Helper {
 
 impl Helper {
     /// The factor by which the price grows with each copy owned.
-    const COST_GROWTH: Decimal = Decimal::new(1.15, 0);
+    const COST_GROWTH: Decimal = Decimal::from_f64(1.15);
 
     /// The price of the next purchase when `owned` are already owned.
     #[must_use]
@@ -36,7 +36,7 @@ impl Helper {
     /// The combined production of `owned` copies, per second.
     #[must_use]
     pub fn total_production(&self, owned: u32) -> Paws {
-        self.paws_per_second * Decimal::new(f64::from(owned), 0)
+        self.paws_per_second * Decimal::from_f64(f64::from(owned))
     }
 }
 
