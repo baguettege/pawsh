@@ -6,8 +6,21 @@ use super::{
     upgrade::{Upgrade, Effect, Production},
 };
 use crate::decimal::Decimal;
+use std::time::Duration;
 
 impl Game {
+    /// Adds the paws earned from one click.
+    pub fn click(&mut self) {
+        self.state.add_paws(self.paws_per_click());
+    }
+
+    /// Advances the game by `elapsed` of game time.
+    pub fn tick(&mut self, elapsed: Duration) {
+        let produced = self.paws_per_second() * Decimal::new(elapsed.as_secs_f64(), 0);
+        self.state.add_paws(produced);
+        self.since_last_save += elapsed;
+    }
+
     /// Returns the paws produced per second by all owned helpers.
     /// 
     /// Each helper contributes its base rate times the number owned. Only
