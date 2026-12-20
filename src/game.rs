@@ -67,7 +67,7 @@ impl Game {
 }
 
 /// See [`Game::new`].
-#[derive(Debug, Error)]
+#[derive(Debug, PartialEq, Error)]
 pub(crate) enum NewError {
     #[error("save references unknown helper `{0}`")]
     UnknownHelper(Id),
