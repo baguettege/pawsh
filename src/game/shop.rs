@@ -112,3 +112,57 @@ pub(crate) enum BuyError {
         notation: Notation,
     },
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        Game, BuyError,
+        super::{config::Config, testing::{content_with, save_with}},
+    };
+
+    #[test]
+    fn failed_helper_purchase_changes_nothing() {
+        let id = "test:kitten".parse().unwrap();
+
+        let content = content_with(r#"
+            [[helper]]
+            path = "kitten"
+            name = "Kitten"
+            base_cost = 10
+            paws_per_second = 1
+        "#);
+        let save = save_with(5.0, &[], &[]);
+
+        let mut game = Game::new(Config::default(), content, save).unwrap();
+        let before = game.state.paws();
+
+        let error = game.buy_helper(&id).unwrap_err();
+        assert!(matches!(error, BuyError::InsufficientPaws { .. }));
+
+        assert_eq!(game.state.paws(), before);
+        assert_eq!(game.state.owned(&id), 0);
+    }
+
+    #[test]
+    fn failed_upgrade_purchase_changes_nothing() {
+        let id = "test:warmer-mittens".parse().unwrap();
+
+        let content = content_with(r#"
+            [[upgrade]]
+            path = "warmer-mittens"
+            name = "Warmer Mittens"
+            cost = 10
+            effect = { type = "multiply", multiplier = 1.01, production = "clicks" }
+        "#);
+        let save = save_with(5.0, &[], &[]);
+
+        let mut game = Game::new(Config::default(), content, save).unwrap();
+        let before = game.state.paws();
+
+        let error = game.buy_upgrade(&id).unwrap_err();
+        assert!(matches!(error, BuyError::InsufficientPaws { .. }));
+
+        assert_eq!(game.state.paws(), before);
+        assert!(!game.state.has_upgrade(&id));
+    }
+}
