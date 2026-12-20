@@ -83,6 +83,15 @@ impl View for Bundle {
     }
 }
 
+/// Information about a [`Bundle`] itself.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Metadata {
+    pub namespace: Namespace,
+    pub name: Name,
+    pub description: Option<Description>,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct BundleRepr {
@@ -94,15 +103,6 @@ struct BundleRepr {
 
     #[serde(default, rename = "upgrade")]
     upgrades: Vec<Upgrade>,
-}
-
-/// Information about a [`Bundle`] itself.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Metadata {
-    pub namespace: Namespace,
-    pub name: Name,
-    pub description: Option<Description>,
 }
 
 #[derive(Debug, Error)]
