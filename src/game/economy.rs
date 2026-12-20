@@ -49,7 +49,7 @@ impl Game {
                         multiplier: mul,
                         production: Production::Helper(target),
                     } if target == helper_id => multiplier *= mul.as_decimal(),
-                    _ => {}
+                    Effect::Multiply { .. } => {}
                 }
             }
 
@@ -74,7 +74,7 @@ impl Game {
                     multiplier: mul,
                     production: Production::Clicks,
                 } => multiplier *= mul.as_decimal(),
-                _ => {}
+                Effect::Multiply { .. } => {}
             }
         }
 
