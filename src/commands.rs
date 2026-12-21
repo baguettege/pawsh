@@ -11,6 +11,7 @@ use crate::{
 };
 use std::{io::{self, Write as _}, cell::OnceCell};
 use color_eyre::Result;
+use dialoguer::Confirm;
 
 /// Runs `command`, using `paths`.
 pub(crate) fn run(command: Command, paths: &Paths) -> Result<()> {
@@ -56,6 +57,18 @@ impl<'a> Context<'a> {
 
         Ok(self.config.get_or_init(|| config))
     }
+}
+
+/// Asks the user to confirm `prompt`, unless `skip` is `true`.
+fn confirm(prompt: &str, skip: bool) -> Result<bool> {
+    if skip {
+        return Ok(true);
+    }
+
+    Ok(Confirm::new()
+        .with_prompt(prompt)
+        .default(false)
+        .interact()?)
 }
 
 fn paths(ctx: &Context<'_>) -> Result<()> {

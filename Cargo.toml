@@ -24,6 +24,7 @@ unicode-width = "0.2.3"
 tracing = "0.1.45"
 tracing-appender = "0.2.6"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+dialoguer = "0.12.1"
 
 [lints.rust]
 unsafe_code = "forbid"
