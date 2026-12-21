@@ -2,10 +2,12 @@ use super::{Context, confirm, warning::warning, view};
 use crate::{
     cli::bundle::{Command, Install, Uninstall, Restore, View},
     fs,
-    game::bundle::Bundle,
+    paths::Paths,
+    game::bundle::{self, Bundle},
 };
-use std::io::{self, Write as _};
-use color_eyre::Result;
+use std::{io::{self, Write as _}, path::PathBuf};
+use color_eyre::{Result, eyre::WrapErr};
+use itertools::Itertools as _;
 
 pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result {
     match command {
@@ -24,7 +26,7 @@ fn install(command: Install, ctx: &Context<'_>) -> Result {
 
     while let Some(path) = paths.next() {
         let Some(file_name) = path.file_name() else {
-            warning!("warning: skipping path `{}` (no file name)", path.display());
+            warning!("skipping path `{}` (no file name)", path.display());
             continue;
         };
 
@@ -55,6 +57,39 @@ fn install(command: Install, ctx: &Context<'_>) -> Result {
 }
 
 fn uninstall(command: Uninstall, ctx: &Context<'_>) -> Result {
+    let (mut installed, invalid) = load_bundles(ctx.paths)?;
+
+    for error in invalid {
+        warning!(error = &error, "skipping invalid bundle");
+        eprintln!();
+    }
+
+    let mut out = io::stdout().lock();
+
+    for namespace in &command.bundles {
+        let Some(index) = installed
+            .iter()
+            .position(|(_, bundle)| bundle.metadata().namespace == *namespace)
+        else {
+            warning!("no bundle with namespace `{namespace}` is installed");
+            continue;
+        };
+
+        let prompt = format!("uninstall bundle `{namespace}`?");
+
+        if !confirm(&prompt, command.yes)? {
+            eprintln!("skipping bundle `{namespace}`");
+            continue;
+        }
+
+        let (path, _) = installed.remove(index);
+
+        std::fs::remove_file(&path)
+            .wrap_err_with(|| format!("failed to remove `{}`", path.display()))?;
+
+        writeln!(out ,"uninstalled bundle `{namespace}`")?;
+    }
+
     Ok(())
 }
 
@@ -76,21 +111,15 @@ fn restore(command: Restore, ctx: &Context<'_>) -> Result {
 }
 
 fn view(command: View, ctx: &Context<'_>) -> Result {
-    let results = fs::dir::read_partial(
-        ctx.paths.bundles_dir(),
-        |path| Bundle::load(path),
-    )?;
+    let (bundles, invalid) = load_bundles(ctx.paths)?;
+    let mut bundles = bundles
+        .into_iter()
+        .map(|(_, bundle)| bundle)
+        .collect::<Vec<_>>();
 
-    let mut bundles = Vec::new();
-
-    for result in results {
-        match result {
-            Ok(bundle) => bundles.push(bundle),
-            Err(error) => {
-                warning!(error = &error, "skipping invalid bundle");
-                eprintln!();
-            }
-        }
+    for error in invalid {
+        warning!(error = &error, "skipping invalid bundle");
+        eprintln!();
     }
 
     if !command.bundles.is_empty() {
@@ -98,7 +127,7 @@ fn view(command: View, ctx: &Context<'_>) -> Result {
     }
 
     if bundles.is_empty() {
-        eprintln!("no bundles found (run `pawsh bundle restore` to install the built-in one)");
+        eprintln!("no bundles to view (run `pawsh bundle restore` to install the built-in one)");
         return Ok(());
     }
 
@@ -107,4 +136,13 @@ fn view(command: View, ctx: &Context<'_>) -> Result {
     view::write_views(&mut out, bundles, notation)?;
 
     Ok(())
+}
+
+fn load_bundles(paths: &Paths) -> Result<(Vec<(PathBuf, Bundle)>, Vec<bundle::LoadError>)> {
+    let results = fs::dir::read_partial(
+        paths.bundles_dir(),
+        |path| Bundle::load(path).map(|bundle| (path.to_owned(), bundle)),
+    )?;
+
+    Ok(results.into_iter().partition_result())
 }
