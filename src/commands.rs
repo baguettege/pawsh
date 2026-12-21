@@ -26,6 +26,23 @@ pub(crate) fn run(command: Command, paths: &Paths) -> Result<()> {
     }
 }
 
+fn paths(ctx: &Context<'_>) -> Result<()> {
+    let paths = ctx.paths;
+    let mut out = io::stdout().lock();
+
+    writeln!(out, "config directory: {}", paths.config_dir().display())?;
+    writeln!(out, "data directory: {}", paths.data_dir().display())?;
+    writeln!(out, "state directory: {}", paths.state_dir().display())?;
+    writeln!(out)?;
+    writeln!(out, "config: {}", paths.config_file().display())?;
+    writeln!(out, "saves: {}", paths.saves_dir().display())?;
+    writeln!(out, "bundles: {}", paths.bundles_dir().display())?;
+    writeln!(out, "logs: {}", paths.logs_dir().display())?;
+    writeln!(out, "latest save: {}", paths.latest_save_file().display())?;
+
+    Ok(())
+}
+
 /// What every command handler receives.
 #[derive(Debug)]
 struct Context<'a> {
@@ -70,21 +87,4 @@ fn confirm(prompt: &str, skip: bool) -> Result<bool> {
         .with_prompt(prompt)
         .default(false)
         .interact()?)
-}
-
-fn paths(ctx: &Context<'_>) -> Result<()> {
-    let paths = ctx.paths;
-    let mut out = io::stdout().lock();
-
-    writeln!(out, "config directory: {}", paths.config_dir().display())?;
-    writeln!(out, "data directory: {}", paths.data_dir().display())?;
-    writeln!(out, "state directory: {}", paths.state_dir().display())?;
-    writeln!(out)?;
-    writeln!(out, "config: {}", paths.config_file().display())?;
-    writeln!(out, "saves: {}", paths.saves_dir().display())?;
-    writeln!(out, "bundles: {}", paths.bundles_dir().display())?;
-    writeln!(out, "logs: {}", paths.logs_dir().display())?;
-    writeln!(out, "latest save: {}", paths.latest_save_file().display())?;
-
-    Ok(())
 }
