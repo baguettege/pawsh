@@ -1,6 +1,11 @@
-use super::Context;
-use crate::cli::bundle::{Command, Install, Uninstall, Restore, View};
-use color_eyre::Result;
+use super::{Context, view};
+use crate::{
+    cli::bundle::{Command, Install, Uninstall, Restore, View},
+    fs,
+    game::bundle::Bundle,
+};
+use std::io;
+use color_eyre::{Result, Report};
 
 pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result<()> {
     match command {
@@ -24,5 +29,35 @@ fn restore(command: Restore, ctx: &Context<'_>) -> Result<()> {
 }
 
 fn view(command: View, ctx: &Context<'_>) -> Result<()> {
+    let results = fs::load_dir_partial(
+        ctx.paths.bundles_dir(),
+        |path| Bundle::load(path),
+    )?;
+
+    let mut bundles = Vec::new();
+
+    for result in results {
+        match result {
+            Ok(bundle) => bundles.push(bundle),
+            Err(error) => {
+                let report = format!("{:#}", Report::new(error));
+                eprintln!("warning: skipping invalid bundle:\n{}\n", report.trim_end());
+            }
+        }
+    }
+
+    if !command.bundles.is_empty() {
+        bundles.retain(|bundle| command.bundles.contains(&bundle.metadata().namespace));
+    }
+
+    if bundles.is_empty() {
+        eprintln!("no bundles found (run `pawsh bundle restore` to install the built-in one)");
+        return Ok(());
+    }
+
+    let notation = ctx.config()?.notation;
+    let mut out = io::stdout().lock();
+    view::write_views(&mut out, bundles, notation)?;
+
     Ok(())
 }
