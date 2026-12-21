@@ -2,21 +2,63 @@ mod save;
 mod bundle;
 mod log;
 
-use crate::{cli::Command, paths::Paths};
-use std::io::{self, Write as _};
+use crate::{
+    cli::Command,
+    fs::{ReadError, ReadErrorKind},
+    paths::Paths,
+    game::config::Config,
+};
+use std::{io::{self, Write as _}, cell::OnceCell};
 use color_eyre::Result;
 
 /// Runs `command`, using `paths`.
 pub(crate) fn run(command: Command, paths: &Paths) -> Result<()> {
+    let ctx = Context::new(paths);
+
     match command {
-        Command::Paths => self::paths(paths),
-        Command::Save(command) => save::run(command, paths),
-        Command::Bundle(command) => bundle::run(command, paths),
-        Command::Log(command) => log::run(command, paths),
+        Command::Paths => self::paths(&ctx),
+        Command::Save(command) => save::run(command, &ctx),
+        Command::Bundle(command) => bundle::run(command, &ctx),
+        Command::Log(command) => log::run(command, &ctx),
     }
 }
 
-fn paths(paths: &Paths) -> Result<()> {
+/// What every command handler receives.
+#[derive(Debug)]
+struct Context<'a> {
+    paths: &'a Paths,
+    config: OnceCell<Config>,
+}
+
+impl<'a> Context<'a> {
+    fn new(paths: &'a Paths) -> Self {
+        Self { paths, config: OnceCell::new() }
+    }
+
+    /// Returns the config, loading it on first use.
+    /// 
+    /// Loading is lazy so that commands which don't require the config, like
+    /// `pawsh paths`, still work when `config.toml` is broken.
+    /// 
+    /// A missing file gives the default config.
+    fn config(&self) -> Result<&Config> {
+        if let Some(config) = self.config.get() {
+            return Ok(config);
+        }
+
+        let config = match Config::load(self.paths.config_file()) {
+            Ok(config) => config,
+            Err(ReadError { kind: ReadErrorKind::Io(e), .. })
+                if e.kind() == io::ErrorKind::NotFound => Config::default(),
+            Err(e) => return Err(e.into()),
+        };
+
+        Ok(self.config.get_or_init(|| config))
+    }
+}
+
+fn paths(ctx: &Context<'_>) -> Result<()> {
+    let paths = ctx.paths;
     let mut out = io::stdout().lock();
 
     writeln!(out, "config directory: {}", paths.config_dir().display())?;

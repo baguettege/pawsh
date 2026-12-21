@@ -1,45 +1,43 @@
-use crate::{
-    cli::save::{Command, Play, New, Delete, Rename, Import, Export, View},
-    paths::Paths,
-};
+use super::Context;
+use crate::cli::save::{Command, Play, New, Delete, Rename, Import, Export, View};
 use color_eyre::Result;
 
-pub(super) fn run(command: Command, paths: &Paths) -> Result<()> {
+pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result<()> {
     match command {
-        Command::Play(command) => play(command, paths),
-        Command::New(command) => new(command, paths),
-        Command::Delete(command) => delete(command, paths),
-        Command::Rename(command) => rename(command, paths),
-        Command::Import(command) => import(command, paths),
-        Command::Export(command) => export(command, paths),
-        Command::View(command) => view(command, paths),
+        Command::Play(command) => play(command, ctx),
+        Command::New(command) => new(command, ctx),
+        Command::Delete(command) => delete(command, ctx),
+        Command::Rename(command) => rename(command, ctx),
+        Command::Import(command) => import(command, ctx),
+        Command::Export(command) => export(command, ctx),
+        Command::View(command) => view(command, ctx),
     }
 }
 
-fn play(command: Play, paths: &Paths) -> Result<()> {
+fn play(command: Play, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn new(command: New, paths: &Paths) -> Result<()> {
+fn new(command: New, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn delete(command: Delete, paths: &Paths) -> Result<()> {
+fn delete(command: Delete, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn rename(command: Rename, paths: &Paths) -> Result<()> {
+fn rename(command: Rename, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn import(command: Import, paths: &Paths) -> Result<()> {
+fn import(command: Import, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn export(command: Export, paths: &Paths) -> Result<()> {
+fn export(command: Export, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn view(command: View, paths: &Paths) -> Result<()> {
+fn view(command: View, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }

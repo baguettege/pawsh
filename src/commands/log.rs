@@ -1,15 +1,13 @@
-use crate::{
-    cli::log::{Command, Clear},
-    paths::Paths,
-};
+use super::Context;
+use crate::cli::log::{Command, Clear};
 use color_eyre::Result;
 
-pub(super) fn run(command: Command, paths: &Paths) -> Result<()> {
+pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result<()> {
     match command {
-        Command::Clear(command) => clear(command, paths),
+        Command::Clear(command) => clear(command, ctx),
     }
 }
 
-fn clear(command: Clear, paths: &Paths) -> Result<()> {
+fn clear(command: Clear, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
