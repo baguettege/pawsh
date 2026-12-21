@@ -15,14 +15,14 @@ use jiff::tz::TimeZone;
 impl Save {
     /// Loads a [`Save`] from the JSON file at `path`, migrating it to the latest version.
     pub fn load(path: impl AsRef<Path>) -> Result<Self, ReadError> {
-        Ok(fs::read_json::<_, Versioned>(path)?.into_latest())
+        Ok(fs::file::read_json::<_, Versioned>(path)?.into_latest())
     }
 
     /// Writes the save to `path`.
     pub fn write(&self, path: impl AsRef<Path>) -> Result<(), WriteError> {
         // Saves are small, so cloning is cheaper than maintaining a borrowed twin of `Versioned`.
         let versioned = Versioned::latest(self.clone());
-        fs::write_json(path, &versioned)
+        fs::file::write_json(path, &versioned)
     }
 }
 

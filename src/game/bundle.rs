@@ -27,7 +27,7 @@ pub(crate) struct Bundle {
 impl Bundle {
     /// Loads the [`Bundle`] from the TOML file at `path`.
     pub fn load(path: impl AsRef<std::path::Path>) -> Result<Self, LoadError> {
-        let BundleRepr { metadata, helpers, upgrades } = fs::read_toml(path)?;
+        let BundleRepr { metadata, helpers, upgrades } = fs::file::read_toml(path)?;
 
         let mut seen = HashSet::with_capacity(helpers.len() + upgrades.len());
 

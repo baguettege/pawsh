@@ -1,0 +1,64 @@
+use super::{ReadError, ReadErrorKind, WriteError, WriteErrorKind};
+use std::{io::{self, Write as _}, path::Path};
+use serde::{Serialize, de::DeserializeOwned};
+use tempfile::NamedTempFile;
+
+/// Reads the file at `path` and deserializes it as JSON.
+pub(crate) fn read_json<P, T>(path: P) -> Result<T, ReadError>
+where
+    P: AsRef<Path>,
+    T: DeserializeOwned,
+{
+    read(path.as_ref(), |s| Ok(serde_json::from_str(s)?))
+}
+
+/// Reads the file at `path` and deserializes it as TOML.
+pub(crate) fn read_toml<P, T>(path: P) -> Result<T, ReadError>
+where
+    P: AsRef<Path>,
+    T: DeserializeOwned,
+{
+    read(path.as_ref(), |s| Ok(toml::from_str(s)?))
+}
+
+fn read<T, F>(path: &Path, parse: F) -> Result<T, ReadError>
+where
+    F: FnOnce(&str) -> Result<T, ReadErrorKind>,
+{
+    std::fs::read_to_string(path)
+        .map_err(ReadErrorKind::from)
+        .and_then(|s| parse(&s))
+        .map_err(|kind| ReadError { kind, path: path.to_owned() })
+}
+
+/// Serializes `value` as JSON and writes it to `path`, replacing any existing file.
+pub(crate) fn write_json<P, T>(path: P, value: &T) -> Result<(), WriteError>
+where
+    P: AsRef<Path>,
+    T: Serialize,
+{
+    write(path.as_ref(), value, |value| Ok(serde_json::to_string_pretty(value)?))
+}
+
+fn write<T, F>(path: &Path, value: &T, to_string: F) -> Result<(), WriteError>
+where
+    F: FnOnce(&T) -> Result<String, WriteErrorKind>,
+{
+    to_string(value)
+        .and_then(|s| Ok(write_atomic(path, s.as_bytes())?))
+        .map_err(|kind| WriteError { kind, path: path.to_owned() })
+}
+
+fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
+    let dir = match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    };
+
+    let mut temp = NamedTempFile::new_in(dir)?;
+    temp.write_all(buf)?;
+    temp.as_file().sync_all()?;
+    temp.persist(path)?;
+
+    Ok(())
+}

@@ -29,7 +29,7 @@ fn restore(command: Restore, ctx: &Context<'_>) -> Result<()> {
 }
 
 fn view(command: View, ctx: &Context<'_>) -> Result<()> {
-    let results = fs::load_dir_partial(
+    let results = fs::dir::read_partial(
         ctx.paths.bundles_dir(),
         |path| Bundle::load(path),
     )?;

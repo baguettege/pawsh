@@ -24,7 +24,7 @@ impl Content {
         dir: impl AsRef<std::path::Path>,
         disabled: &[Namespace],
     ) -> Result<Self, LoadError> {
-        let mut bundles = fs::load_dir(dir, |path| Bundle::load(path))?;
+        let mut bundles = fs::dir::read(dir, |path| Bundle::load(path))?;
         let mut seen = HashSet::with_capacity(bundles.len());
 
         if let Some(duplicate) = bundles
