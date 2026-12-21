@@ -31,6 +31,15 @@ where
         .map_err(|kind| ReadError { kind, path: path.to_owned() })
 }
 
+/// Writes `s` to `path`, replacing any existing file.
+pub(crate) fn write_string<P, S>(path: P, s: S) -> WriteResult
+where
+    P: AsRef<Path>,
+    S: AsRef<str>,
+{
+    write(path.as_ref(), s.as_ref(), Ok)
+}
+
 /// Serializes `value` as JSON and writes it to `path`, replacing any existing file.
 pub(crate) fn write_json<P, T>(path: P, value: &T) -> WriteResult
 where
@@ -40,12 +49,13 @@ where
     write(path.as_ref(), value, |value| Ok(serde_json::to_string_pretty(value)?))
 }
 
-fn write<T, F>(path: &Path, value: &T, to_string: F) -> Result<(), WriteError>
+fn write<T, F, B>(path: &Path, value: T, encode: F) -> WriteResult
 where
-    F: FnOnce(&T) -> Result<String, WriteErrorKind>,
+    F: FnOnce(T) -> Result<B, WriteErrorKind>,
+    B: AsRef<[u8]>,
 {
-    to_string(value)
-        .and_then(|s| Ok(write_atomic(path, s.as_bytes())?))
+    encode(value)
+        .and_then(|buf| Ok(write_atomic(path, buf.as_ref())?))
         .map_err(|kind| WriteError { kind, path: path.to_owned() })
 }
 
