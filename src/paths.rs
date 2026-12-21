@@ -1,4 +1,4 @@
-use std::{path::{Path, PathBuf}, fmt::{self, Formatter, Display}};
+use std::path::{Path, PathBuf};
 use directories::ProjectDirs;
 
 /// The paths used by pawsh.
@@ -113,23 +113,5 @@ impl Paths {
     #[must_use]
     pub fn latest_save_file(&self) -> PathBuf {
         self.state_dir().join("latest-save.json")
-    }
-}
-
-impl Display for Paths {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        writeln!(f, "config directory: {}", self.config_dir().display())?;
-        writeln!(f, "data directory: {}", self.data_dir().display())?;
-        writeln!(f, "state directory: {}", self.state_dir().display())?;
-
-        writeln!(f)?;
-
-        writeln!(f, "config: {}", self.config_file().display())?;
-        writeln!(f, "saves: {}", self.saves_dir().display())?;
-        writeln!(f, "bundles: {}", self.bundles_dir().display())?;
-        writeln!(f, "logs: {}", self.logs_dir().display())?;
-        write!(f, "latest save: {}", self.latest_save_file().display())?;
-
-        Ok(())
     }
 }
