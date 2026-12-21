@@ -69,7 +69,7 @@ fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
 /// 
 /// This is not atomic. If it returns [`Err`], any parent components it was able
 /// to create will remain.
-pub fn create_dirs<I, P>(dirs: I) -> io::Result<()>
+pub fn create_dirs<I, P>(dirs: I) -> Result<(), CreateDirError>
 where
     I: IntoIterator<Item = P>,
     P: AsRef<Path>,
@@ -77,10 +77,8 @@ where
     for dir in dirs {
         let dir = dir.as_ref();
 
-        std::fs::create_dir_all(dir).map_err(|e| io::Error::new(
-            e.kind(),
-            format!("failed to create `{}`: {e}", dir.display()),
-        ))?;
+        std::fs::create_dir_all(dir)
+            .map_err(|source| CreateDirError { source, path: dir.to_owned() })?;
     }
 
     Ok(())
@@ -148,4 +146,12 @@ pub(crate) enum WriteErrorKind {
 
     #[error(transparent)]
     Json(#[from] serde_json::Error),
+}
+
+#[derive(Debug, Error)]
+#[error("failed to create directory `{path}`")]
+pub(crate) struct CreateDirError {
+    #[source]
+    pub source: io::Error,
+    pub path: PathBuf,
 }
