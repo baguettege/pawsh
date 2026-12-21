@@ -1,0 +1,37 @@
+[bundle]
+namespace = "pawsh"
+name = "Pawsh"
+description = "Everything you need to turn a few kittens into a purring empire."
+
+[[helper]]
+path = "kitten"
+name = "Kitten"
+description = "Meow!"
+base_cost = 20
+paws_per_second = 1
+
+[[helper]]
+path = "cat-cafe"
+name = "Cat Café"
+description = """
+Bunnies might be better. Thump.
+
+Balancing is going to be the worst part of making this game. Or maybe it was maintaining
+my motivation, I don't know.
+"""
+base_cost = 150
+paws_per_second = 5
+
+[[upgrade]]
+path = "warmer-mittens"
+name = "Warmer Mittens"
+description = "I'm running out of ideas."
+cost = 100
+effect = { type = "multiply", multiplier = 1.1, production = "clicks" }
+
+[[upgrade]]
+path = "8-minutes"
+name = "8 Minutes"
+description = "It took me 8 minutes to make this test file."
+cost = 250
+effect = { type = "multiply", multiplier = 1.5, production = { helper = "pawsh:kitten" } }
