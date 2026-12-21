@@ -1,11 +1,11 @@
-use super::{Context, confirm, view};
+use super::{Context, confirm, error, view};
 use crate::{
     cli::bundle::{Command, Install, Uninstall, Restore, View},
     fs,
     game::bundle::Bundle,
 };
 use std::io;
-use color_eyre::{Result, Report};
+use color_eyre::Result;
 
 pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result {
     match command {
@@ -53,8 +53,8 @@ fn view(command: View, ctx: &Context<'_>) -> Result {
         match result {
             Ok(bundle) => bundles.push(bundle),
             Err(error) => {
-                let report = format!("{:#}", Report::new(error));
-                eprintln!("warning: skipping invalid bundle:\n{}\n", report.trim_end());
+                error::warn("skipping invalid bundle", &error);
+                eprintln!();
             }
         }
     }
