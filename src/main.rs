@@ -4,6 +4,7 @@ mod cli;
 mod fs;
 mod decimal;
 mod paths;
+mod log;
 mod game;
 
 use self::cli::Cli;
