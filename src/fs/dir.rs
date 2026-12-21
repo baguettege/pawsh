@@ -30,13 +30,15 @@ where
     P: AsRef<Path>,
     F: FnMut(&Path) -> Result<T, E>,
 {
-    Ok(list(path.as_ref())?
+    Ok(list(path)?
         .iter()
         .map(|entry| read_entry(entry))
         .collect())
 }
 
-fn list(path: &Path) -> Result<Vec<PathBuf>, ReadError> {
+/// Lists the paths of all entries in the directory at `path`, in sorted order.
+pub(crate) fn list(path: impl AsRef<Path>) -> Result<Vec<PathBuf>, ReadError> {
+    let path = path.as_ref();
     let map_err = |e: io::Error| ReadError { kind: e.into(), path: path.to_owned() };
 
     let mut paths = std::fs::read_dir(path)
