@@ -12,7 +12,7 @@ use self::{cli::Cli, paths::Paths};
 use color_eyre::{Result, eyre::OptionExt};
 use clap::Parser as _;
 
-fn main() -> Result<()> {
+fn main() -> Result {
     color_eyre::install()?;
 
     let cli = Cli::parse();
