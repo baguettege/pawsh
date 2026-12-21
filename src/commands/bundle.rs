@@ -26,9 +26,8 @@ fn uninstall(command: Uninstall, ctx: &Context<'_>) -> Result {
 
 fn restore(command: Restore, ctx: &Context<'_>) -> Result {
     const BUNDLE: &str = include_str!("../../bundles/pawsh.toml");
-    const FILE: &str = "pawsh.toml";
 
-    let path = ctx.paths.bundles_dir().join(FILE);
+    let path = ctx.paths.builtin_bundle_file();
     let prompt = "overwrite `bundles/pawsh.toml`? your edits will be lost";
 
     if path.exists() && !confirm(prompt, command.force)? {

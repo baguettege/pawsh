@@ -106,6 +106,11 @@ impl Paths {
     }
 
     #[must_use]
+    pub fn builtin_bundle_file(&self) -> PathBuf {
+        self.bundles_dir().join("pawsh.toml")
+    }
+
+    #[must_use]
     pub fn logs_dir(&self) -> PathBuf {
         self.state_dir().join("logs")
     }
