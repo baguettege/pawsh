@@ -86,17 +86,40 @@ where
 
 /// Reads every entry in the directory at `path` with `load`, in sorted path order.
 /// 
+/// Unlike [`load_dir_partial`], this will fail on the first error.
+/// 
 /// `load` is called for files and directories alike.
-pub(crate) fn load_dir<P, T, E, F>(path: P, mut load: F) -> Result<Vec<T>, E>
+pub(crate) fn load_dir<P, T, E, F>(path: P, load: F) -> Result<Vec<T>, E>
 where
     P: AsRef<Path>,
     E: From<ReadError>,
     F: FnMut(&Path) -> Result<T, E>,
 {
-    list_dir(path.as_ref())?
+    load_dir_partial(path, load)?.into_iter().collect()
+}
+
+/// Reads every entry in the directory at `path` with `load`, in sorted path order.
+/// 
+/// Unlike [`load_dir`], a failing entry doesn't stop the rest from loading, since
+/// each entry gets its own [`Result`].
+/// 
+/// `load` is called for files and directories alike.
+/// 
+/// # Errors
+/// 
+/// Returns [`Err`] if the directory itself cannot be read.
+pub(crate) fn load_dir_partial<P, T, E, F>(
+    path: P,
+    mut load: F,
+) -> Result<Vec<Result<T, E>>, ReadError>
+where
+    P: AsRef<Path>,
+    F: FnMut(&Path) -> Result<T, E>,
+{
+    Ok(list_dir(path.as_ref())?
         .iter()
         .map(|entry| load(entry))
-        .collect()
+        .collect())
 }
 
 fn list_dir(path: &Path) -> Result<Vec<PathBuf>, ReadError> {
