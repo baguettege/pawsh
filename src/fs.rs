@@ -63,6 +63,29 @@ fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
     Ok(())
 }
 
+/// Creates each directory in `dirs`, along with any missing parents.
+///
+/// Directories that already exist are left alone.
+/// 
+/// This is not atomic. If it returns [`Err`], any parent components it was able
+/// to create will remain.
+pub fn create_dirs<I, P>(dirs: I) -> io::Result<()>
+where
+    I: IntoIterator<Item = P>,
+    P: AsRef<Path>,
+{
+    for dir in dirs {
+        let dir = dir.as_ref();
+
+        std::fs::create_dir_all(dir).map_err(|e| io::Error::new(
+            e.kind(),
+            format!("failed to create `{}`: {e}", dir.display()),
+        ))?;
+    }
+
+    Ok(())
+}
+
 /// Reads every entry in the directory at `path` with `load`, in sorted path order.
 /// 
 /// `load` is called for files and directories alike.
