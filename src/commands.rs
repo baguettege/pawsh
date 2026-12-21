@@ -1,3 +1,4 @@
+mod view;
 mod save;
 mod bundle;
 mod log;
