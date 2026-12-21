@@ -22,8 +22,13 @@ impl Game {
             .content
             .get::<Helper>(id)
             .ok_or_else(|| BuyError::UnknownHelper(id.clone()))?;
-        let cost = helper.next_cost(self.state.owned(id));
+        let owned = self.state.owned(id);
 
+        if owned == u32::MAX {
+            return Err(BuyError::MaxOwned(id.clone()));
+        }
+
+        let cost = helper.next_cost(self.state.owned(id));
         self.spend(cost)?;
         self.state.add_helper(id.clone());
 
@@ -95,6 +100,9 @@ pub(crate) enum BuyError {
 
     #[error("unknown upgrade `{0}`")]
     UnknownUpgrade(Id),
+
+    #[error("you already own the maximum number of `{0}`")]
+    MaxOwned(Id),
 
     #[error("upgrade `{0}` is already owned")]
     AlreadyOwned(Id),

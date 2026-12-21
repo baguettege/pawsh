@@ -76,6 +76,9 @@ impl State {
     }
 
     /// Records one more copy of `helper`.
+    /// 
+    /// This saturates: if `helper` alrady has [`u32::MAX`] copies owned,
+    /// nothing changes.
     pub fn add_helper(&mut self, helper: Id) {
         self.helpers
             .entry(helper)
