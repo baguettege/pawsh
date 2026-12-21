@@ -1,4 +1,4 @@
-use super::{Context, view};
+use super::{Context, confirm, view};
 use crate::{
     cli::bundle::{Command, Install, Uninstall, Restore, View},
     fs,
@@ -24,7 +24,21 @@ fn uninstall(command: Uninstall, ctx: &Context<'_>) -> Result {
     Ok(())
 }
 
-fn restore(command: Restore, ctx: &Context<'_>) -> Result {    
+fn restore(command: Restore, ctx: &Context<'_>) -> Result {
+    const BUNDLE: &str = include_str!("../../bundles/pawsh.toml");
+    const FILE: &str = "pawsh.toml";
+
+    let path = ctx.paths.bundles_dir().join(FILE);
+    let prompt = "overwrite `bundles/pawsh.toml`? your edits will be lost";
+
+    if path.exists() && !confirm(prompt, command.force)? {
+        eprintln!("nothing changed");
+        return Ok(());
+    }
+
+    fs::file::write_string(&path, BUNDLE)?;
+    eprintln!("restored `{}`", path.display());
+
     Ok(())
 }
 
