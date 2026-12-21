@@ -763,11 +763,13 @@ checksum = "87951d615e539b79093477ecd12fd25e8870d41a7f842dfb76bbda747f971117"
 name = "pawsh"
 version = "0.1.0"
 dependencies = [
+ "anstream",
  "clap",
  "color-eyre",
  "dialoguer",
  "directories",
  "jiff 1.1.1",
+ "owo-colors",
  "serde",
  "serde_json",
  "serde_with",

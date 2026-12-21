@@ -1,10 +1,10 @@
-use super::{Context, confirm, error, view};
+use super::{Context, confirm, warning::warning, view};
 use crate::{
     cli::bundle::{Command, Install, Uninstall, Restore, View},
     fs,
     game::bundle::Bundle,
 };
-use std::io;
+use std::io::{self, Write as _};
 use color_eyre::Result;
 
 pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result {
@@ -17,6 +17,40 @@ pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result {
 }
 
 fn install(command: Install, ctx: &Context<'_>) -> Result {
+    let bundles_dir = ctx.paths.bundles_dir();
+
+    let mut out = io::stdout().lock();
+    let mut paths = command.paths.iter().peekable();
+
+    while let Some(path) = paths.next() {
+        let Some(file_name) = path.file_name() else {
+            eprintln!("warning: skipping path `{}` (no file name)", path.display());
+            continue;
+        };
+
+        if let Err(error) = Bundle::load(&path) {
+            warning!(error = &error, "skipping invalid bundle `{}`", path.display());
+            
+            if paths.peek().is_some() {
+                eprintln!();
+            }
+
+            continue;
+        }
+
+        let dest = bundles_dir.join(file_name);
+        let name = file_name.to_string_lossy();
+        let prompt = format!("`{name}` is already installed. overwrite?");
+
+        if dest.exists() && !confirm(&prompt, command.force)? {
+            eprintln!("skipping bundle `{name}`");
+            continue;
+        }
+
+        fs::file::copy(&path, &dest)?;
+        writeln!(out, "installed bundle `{name}`")?;
+    }
+
     Ok(())
 }
 
@@ -53,7 +87,7 @@ fn view(command: View, ctx: &Context<'_>) -> Result {
         match result {
             Ok(bundle) => bundles.push(bundle),
             Err(error) => {
-                error::warn("skipping invalid bundle", &error);
+                warning!(error = &error, "skipping invalid bundle");
                 eprintln!();
             }
         }
