@@ -56,6 +56,9 @@ pub(crate) enum Command {
 
     #[command(subcommand)]
     Bundle(bundle::Command),
+
+    #[command(subcommand)]
+    Log(log::Command),
 }
 
 pub(crate) mod save {
@@ -195,5 +198,23 @@ pub(crate) mod bundle {
     pub(crate) struct View {
         /// Namespaces of the bundles.
         pub bundles: Vec<Namespace>,
+    }
+}
+
+pub(crate) mod log {
+    use clap::{Subcommand, Args};
+
+    /// Manage logs.
+    #[derive(Debug, Clone, Subcommand)]
+    pub(crate) enum Command {
+        Clear(Clear),
+    }
+
+    /// Delete all logs.
+    #[derive(Debug, Clone, Args)]
+    pub(crate) struct Clear {
+        /// Skip the confirmation prompt.
+        #[arg(short, long)]
+        pub yes: bool,
     }
 }
