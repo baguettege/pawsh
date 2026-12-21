@@ -98,6 +98,21 @@ pub(crate) struct CopyError {
     pub to: PathBuf,
 }
 
+/// Removes `path` from the filesystem.
+pub(crate) fn remove(path: impl AsRef<Path>) -> Result<(), RemoveError> {
+    let path = path.as_ref();
+    std::fs::remove_file(path)
+        .map_err(|source| RemoveError { source, file: path.to_owned() })
+}
+
+#[derive(Debug, Error)]
+#[error("failed to remove file `{}`: {source}", file.display())]
+pub(crate) struct RemoveError {
+    #[source]
+    pub source: io::Error,
+    pub file: PathBuf,
+}
+
 fn write_atomic_with<F>(path: &Path, write: F) -> io::Result<()>
 where
     F: FnOnce(&mut File) -> io::Result<()>,

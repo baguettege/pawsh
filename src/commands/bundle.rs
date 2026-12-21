@@ -6,7 +6,7 @@ use crate::{
     game::bundle::{self, Bundle},
 };
 use std::{io::{self, Write as _}, path::PathBuf};
-use color_eyre::{Result, eyre::WrapErr};
+use color_eyre::Result;
 use itertools::Itertools as _;
 
 pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result {
@@ -83,10 +83,7 @@ fn uninstall(command: Uninstall, ctx: &Context<'_>) -> Result {
         }
 
         let (path, _) = installed.remove(index);
-
-        std::fs::remove_file(&path)
-            .wrap_err_with(|| format!("failed to remove `{}`", path.display()))?;
-
+        fs::file::remove(path)?;
         writeln!(out ,"uninstalled bundle `{namespace}`")?;
     }
 
