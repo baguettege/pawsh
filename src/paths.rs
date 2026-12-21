@@ -60,6 +60,19 @@ impl Paths {
         Some(Self { config_dir, data_dir, state_dir })
     }
 
+    /// Returns every directory pawsh uses.
+    #[must_use]
+    pub fn dirs(&self) -> [PathBuf; 6] {
+        [
+            self.config_dir().to_owned(),
+            self.data_dir().to_owned(),
+            self.state_dir().to_owned(),
+            self.saves_dir(),
+            self.bundles_dir(),
+            self.logs_dir(),
+        ]
+    }
+
     #[must_use]
     pub fn config_dir(&self) -> &Path {
         &self.config_dir
