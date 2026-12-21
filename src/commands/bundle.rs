@@ -24,7 +24,7 @@ fn install(command: Install, ctx: &Context<'_>) -> Result {
 
     while let Some(path) = paths.next() {
         let Some(file_name) = path.file_name() else {
-            eprintln!("warning: skipping path `{}` (no file name)", path.display());
+            warning!("warning: skipping path `{}` (no file name)", path.display());
             continue;
         };
 
