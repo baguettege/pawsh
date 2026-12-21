@@ -10,6 +10,12 @@ pub(crate) trait View {
     fn view(&self, notation: Notation) -> Layout;
 }
 
+impl<T: View> View for &T {
+    fn view(&self, notation: Notation) -> Layout {
+        T::view(*self, notation)
+    }
+}
+
 /// A detailed, multi-line view of a named game thing.
 /// 
 /// Parts are always printed in a fixed order:
