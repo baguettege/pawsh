@@ -1,10 +1,10 @@
-use super::{ReadError, ReadErrorKind, WriteError, WriteErrorKind};
+use super::{ReadResult, ReadError, ReadErrorKind, WriteResult, WriteError, WriteErrorKind};
 use std::{io::{self, Write as _}, path::Path};
 use serde::{Serialize, de::DeserializeOwned};
 use tempfile::NamedTempFile;
 
 /// Reads the file at `path` and deserializes it as JSON.
-pub(crate) fn read_json<P, T>(path: P) -> Result<T, ReadError>
+pub(crate) fn read_json<P, T>(path: P) -> ReadResult<T>
 where
     P: AsRef<Path>,
     T: DeserializeOwned,
@@ -13,7 +13,7 @@ where
 }
 
 /// Reads the file at `path` and deserializes it as TOML.
-pub(crate) fn read_toml<P, T>(path: P) -> Result<T, ReadError>
+pub(crate) fn read_toml<P, T>(path: P) -> ReadResult<T>
 where
     P: AsRef<Path>,
     T: DeserializeOwned,
@@ -21,7 +21,7 @@ where
     read(path.as_ref(), |s| Ok(toml::from_str(s)?))
 }
 
-fn read<T, F>(path: &Path, parse: F) -> Result<T, ReadError>
+fn read<T, F>(path: &Path, parse: F) -> ReadResult<T>
 where
     F: FnOnce(&str) -> Result<T, ReadErrorKind>,
 {
@@ -32,7 +32,7 @@ where
 }
 
 /// Serializes `value` as JSON and writes it to `path`, replacing any existing file.
-pub(crate) fn write_json<P, T>(path: P, value: &T) -> Result<(), WriteError>
+pub(crate) fn write_json<P, T>(path: P, value: &T) -> WriteResult
 where
     P: AsRef<Path>,
     T: Serialize,

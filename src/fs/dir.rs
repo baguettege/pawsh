@@ -1,15 +1,15 @@
-use super::ReadError;
+use super::{ReadResult, ReadError};
 use std::{io, path::{Path, PathBuf}};
 use thiserror::Error;
 
 /// Reads every entry in the directory at `path` with `read_entry`, in sorted path order.
 /// 
 /// Unlike [`read_partial`], this will fail on the first error.
-pub(crate) fn read<P, T, E, F>(path: P, read_entry: F) -> Result<Vec<T>, E>
+pub(crate) fn read<P, T, E, F>(path: P, read_entry: F) -> ReadResult<Vec<T>, E>
 where
     P: AsRef<Path>,
     E: From<ReadError>,
-    F: FnMut(&Path) -> Result<T, E>,
+    F: FnMut(&Path) -> ReadResult<T, E>,
 {
     read_partial(path, read_entry)?.into_iter().collect()
 }
@@ -25,7 +25,7 @@ where
 pub(crate) fn read_partial<P, T, E, F>(
     path: P,
     mut read_entry: F,
-) -> Result<Vec<Result<T, E>>, ReadError>
+) -> ReadResult<Vec<Result<T, E>>>
 where
     P: AsRef<Path>,
     F: FnMut(&Path) -> Result<T, E>,
