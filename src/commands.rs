@@ -1,3 +1,4 @@
+mod error;
 mod view;
 mod save;
 mod bundle;
