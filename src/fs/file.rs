@@ -1,5 +1,6 @@
 use super::{ReadResult, ReadError, ReadErrorKind, WriteResult, WriteError, WriteErrorKind};
-use std::{io::{self, Write as _}, path::Path};
+use std::{io::{self, Write as _}, path::{Path, PathBuf}, fs::File};
+use thiserror::Error;
 use serde::{Serialize, de::DeserializeOwned};
 use tempfile::NamedTempFile;
 
@@ -60,13 +61,54 @@ where
 }
 
 fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
+    write_atomic_with(path, |file| file.write_all(buf))
+}
+
+/// Copies the file at `from` to `to`, replacing any existing file.
+pub(crate) fn copy<P, Q>(from: P, to: Q) -> Result<(), CopyError>
+where
+    P: AsRef<Path>,
+    Q: AsRef<Path>,
+{
+    fn inner(from: &Path, to: &Path) -> io::Result<()> {
+        let mut source = File::open(from)?;
+
+        write_atomic_with(to, |dest| {
+            io::copy(&mut source, dest)?;
+            Ok(())
+        })
+    }
+
+    let from = from.as_ref();
+    let to = to.as_ref();
+
+    inner(from, to).map_err(|source| CopyError {
+        source,
+        from: from.to_owned(),
+        to: to.to_owned(),
+    })
+}
+
+#[derive(Debug, Error)]
+#[error("failed to copy file from `{}` to `{}`: {source}", from.display(), to.display())]
+pub(crate) struct CopyError {
+    #[source]
+    pub source: io::Error,
+    pub from: PathBuf,
+    pub to: PathBuf,
+}
+
+fn write_atomic_with<F>(path: &Path, write: F) -> io::Result<()>
+where
+    F: FnOnce(&mut File) -> io::Result<()>,
+{
     let dir = match path.parent() {
         Some(parent) if !parent.as_os_str().is_empty() => parent,
         _ => Path::new("."),
     };
 
     let mut temp = NamedTempFile::new_in(dir)?;
-    temp.write_all(buf)?;
+    write(temp.as_file_mut())?;
     temp.as_file().sync_all()?;
     temp.persist(path)?;
 
