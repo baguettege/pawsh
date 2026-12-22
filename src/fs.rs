@@ -4,8 +4,6 @@ pub(crate) mod dir;
 use std::{io, path::PathBuf};
 use thiserror::Error;
 
-pub(crate) type ReadResult<T, E = ReadError> = Result<T, E>;
-
 #[derive(Debug, Error)]
 #[error("failed to read `{path}`")]
 pub(crate) struct ReadError {
@@ -25,8 +23,6 @@ pub(crate) enum ReadErrorKind {
     #[error("invalid JSON")]
     Json(#[from] serde_json::Error),
 }
-
-pub(crate) type WriteResult<T = (), E = WriteError> = Result<T, E>;
 
 #[derive(Debug, Error)]
 #[error("failed to write `{path}`")]
