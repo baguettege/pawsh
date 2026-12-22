@@ -2,94 +2,91 @@ use super::{
     id::{self, Id, Namespace},
     helper::Helper,
     upgrade::Upgrade,
-    bundle::{self, Bundle},
+    mods::{self, Mod},
 };
 use crate::fs::{self, ReadError};
 use std::{collections::HashSet, path::Path};
 use thiserror::Error;
 
-/// All game content loaded from the bundles directory.
+/// All game content loaded from the mods directory.
 /// 
-/// Every bundle has a distinct [`Namespace`], and bundles are kept in sorted
+/// Every mod has a distinct [`Namespace`], and mods are kept in sorted
 /// path order.
 #[derive(Debug, Clone)]
 pub(crate) struct Content {
-    bundles: Box<[Bundle]>,
+    mods: Box<[Mod]>,
 }
 
 impl Content {
-    /// Loads every bundle in the directory at `dir`, except those whose
+    /// Loads every mod in the directory at `dir`, except those whose
     /// namespace is in `disabled`.
     pub fn load(dir: &Path, disabled: &[Namespace]) -> Result<Self, LoadError> {
-        let mut bundles = fs::dir::list(dir)?
+        let mut mods = fs::dir::list(dir)?
             .iter()
-            .map(|path| Bundle::load(path))
+            .map(|path| Mod::load(path))
             .collect::<Result<Vec<_>, _>>()?;
 
-        let mut seen = HashSet::with_capacity(bundles.len());
+        let mut seen = HashSet::with_capacity(mods.len());
 
-        if let Some(duplicate) = bundles
+        if let Some(duplicate) = mods
             .iter()
-            .map(|bundle| &bundle.metadata().namespace)
+            .map(|m| &m.metadata().namespace)
             .find(|&namespace| !seen.insert(namespace))
         {
             return Err(LoadError::DuplicateNamespace(duplicate.clone()));
         }
 
-        bundles.retain(|bundle| !disabled.contains(&bundle.metadata().namespace));
-        Ok(Content { bundles: bundles.into_boxed_slice() })
+        mods.retain(|m| !disabled.contains(&m.metadata().namespace));
+        Ok(Content { mods: mods.into_boxed_slice() })
     }
 
-    /// Returns the `T` with the given `id`, if any loaded bundle provides it.
+    /// Returns the `T` with the given `id`, if any loaded mod provides it.
     #[must_use]
     pub(super) fn get<T: Item>(&self, id: &Id) -> Option<&T> {
-        T::in_bundle(self.bundle(&id.namespace)?)
+        T::in_mod(self.mod_by_namespace(&id.namespace)?)
             .iter()
             .find(|&item| item.path() == &id.path)
     }
 
-    /// Returns every `T` provided by the loaded bundles, paired with its [`Namespace`].
+    /// Returns every `T` provided by the loaded mods, paired with its [`Namespace`].
     pub(super) fn all<'a, T: Item + 'a>(&'a self) -> impl Iterator<Item = (&'a Namespace, &'a T)> {
-        self.bundles.iter().flat_map(|bundle| {
-            let namespace = &bundle.metadata().namespace;
+        self.mods.iter().flat_map(|m| {
+            let namespace = &m.metadata().namespace;
 
-            T::in_bundle(bundle)
+            T::in_mod(m)
                 .iter()
                 .map(move |item| (namespace, item))
         })
     }
 
-    /// Returns the bundle with the given `namespace`.
-    fn bundle(&self, namespace: &Namespace) -> Option<&Bundle> {
-        self.bundles
+    fn mod_by_namespace(&self, namespace: &Namespace) -> Option<&Mod> {
+        self.mods
             .iter()
-            .find(|&bundle| bundle.metadata().namespace == *namespace)
+            .find(|&m| m.metadata().namespace == *namespace)
     }
 }
 
 #[derive(Debug, Error)]
 pub(crate) enum LoadError {
-    #[error("duplicate bundle namespace `{0}`")]
+    #[error("duplicate mod namespace `{0}`")]
     DuplicateNamespace(Namespace),
 
     #[error(transparent)]
-    Bundle(#[from] bundle::LoadError),
+    Mod(#[from] mods::LoadError),
 
     #[error(transparent)]
     Read(#[from] ReadError),
 }
 
-/// A kind of item that bundles provide.
+/// A kind of item that mods provide.
 pub(super) trait Item: Sized {
-    /// Returns the items of this kind in `bundle`.
-    fn in_bundle(bundle: &Bundle) -> &[Self];
-
+    fn in_mod(m: &Mod) -> &[Self];
     fn path(&self) -> &id::Path;
 }
 
 impl Item for Helper {
-    fn in_bundle(bundle: &Bundle) -> &[Self] {
-        bundle.helpers()
+    fn in_mod(m: &Mod) -> &[Self] {
+        m.helpers()
     }
 
     fn path(&self) -> &id::Path {
@@ -98,8 +95,8 @@ impl Item for Helper {
 }
 
 impl Item for Upgrade {
-    fn in_bundle(bundle: &Bundle) -> &[Self] {
-        bundle.upgrades()
+    fn in_mod(m: &Mod) -> &[Self] {
+        m.upgrades()
     }
 
     fn path(&self) -> &id::Path {
@@ -112,9 +109,9 @@ mod tests {
     use super::{Content, LoadError};
     use std::path::Path;
 
-    fn write_bundle(dir: &Path, file: &str, namespace: &str) {
+    fn write_mod(dir: &Path, file: &str, namespace: &str) {
         let s = format!(r#"
-            [bundle]
+            [mod]
             namespace = "{namespace}"
             name = "{namespace}"
         "#);
@@ -125,8 +122,8 @@ mod tests {
     #[test]
     fn rejects_duplicate_namespaces() {
         let dir = tempfile::tempdir().unwrap();
-        write_bundle(dir.path(), "a.toml", "pawsh");
-        write_bundle(dir.path(), "b.toml", "pawsh");
+        write_mod(dir.path(), "a.toml", "pawsh");
+        write_mod(dir.path(), "b.toml", "pawsh");
 
         let error = Content::load(dir.path(), &[]).unwrap_err();
         assert!(matches!(error, LoadError::DuplicateNamespace(_)));
@@ -135,8 +132,8 @@ mod tests {
     #[test]
     fn rejects_duplicate_namespaces_even_if_disabled() {
         let dir = tempfile::tempdir().unwrap();
-        write_bundle(dir.path(), "a.toml", "pawsh");
-        write_bundle(dir.path(), "b.toml", "pawsh");
+        write_mod(dir.path(), "a.toml", "pawsh");
+        write_mod(dir.path(), "b.toml", "pawsh");
 
         let disabled = &["pawsh".parse().unwrap()];
         let error = Content::load(dir.path(), disabled).unwrap_err();
@@ -144,18 +141,18 @@ mod tests {
     }
 
     #[test]
-    fn excludes_disabled_bundles() {
+    fn excludes_disabled_mods() {
         let dir = tempfile::tempdir().unwrap();
-        write_bundle(dir.path(), "a.toml", "a");
-        write_bundle(dir.path(), "b.toml", "b");
+        write_mod(dir.path(), "a.toml", "a");
+        write_mod(dir.path(), "b.toml", "b");
 
         let disabled = &["b".parse().unwrap()];
         let content = Content::load(dir.path(), disabled).unwrap();
 
         let namespaces = content
-            .bundles
+            .mods
             .iter()
-            .map(|bundle| bundle.metadata().namespace.to_string())
+            .map(|m| m.metadata().namespace.to_string())
             .collect::<Vec<_>>();
         assert_eq!(namespaces, ["a"]);
     }

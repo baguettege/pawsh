@@ -1,7 +1,7 @@
-[bundle]
+[mod]
 namespace = "invalid"
 name = "Invalid"
-description = "Well I have to test what happens when a bundle is broken don't I?"
+description = "Well I have to test what happens when a mod is broken don't I?"
 
 [[helper]]
 path = "uh oh!"

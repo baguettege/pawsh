@@ -13,20 +13,17 @@ use serde::Deserialize;
 
 /// A collection of game content.
 /// 
-/// Bundles contain data only: they add [`Helper`]s and [`Upgrade`]s, but cannot
-/// run code.
-/// 
-/// Every [`Helper`] and [`Upgrade`] in a bundle has a unique [`id::Path`].
+/// Every [`Helper`] and [`Upgrade`] in a mod has a unique [`id::Path`].
 #[derive(Debug, Clone)]
-pub(crate) struct Bundle {
+pub(crate) struct Mod {
     metadata: Metadata,
     helpers: Vec<Helper>,
     upgrades: Vec<Upgrade>,
 }
 
-impl Bundle {
+impl Mod {
     pub fn load(path: &std::path::Path) -> Result<Self, LoadError> {
-        let BundleRepr { metadata, helpers, upgrades } = fs::file::read_toml(path)?;
+        let ModRepr { metadata, helpers, upgrades } = fs::file::read_toml(path)?;
 
         let mut seen = HashSet::with_capacity(helpers.len() + upgrades.len());
 
@@ -37,7 +34,7 @@ impl Bundle {
             .find(|&path| !seen.insert(path))
         {
             return Err(LoadError::DuplicatePath {
-                bundle: metadata.namespace.clone(),
+                namespace: metadata.namespace.clone(),
                 path: duplicate.clone(),
             });
         }
@@ -61,7 +58,7 @@ impl Bundle {
     }
 }
 
-impl View for Bundle {
+impl View for Mod {
     fn view(&self, notation: Notation) -> Layout {
         let metadata = &self.metadata;
 
@@ -82,7 +79,7 @@ impl View for Bundle {
     }
 }
 
-/// Information about a [`Bundle`] itself.
+/// Information about a [`Mod`] itself.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Metadata {
@@ -93,8 +90,8 @@ pub(crate) struct Metadata {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct BundleRepr {
-    #[serde(rename = "bundle")]
+struct ModRepr {
+    #[serde(rename = "mod")]
     metadata: Metadata,
     
     #[serde(default, rename = "helper")]
@@ -106,9 +103,9 @@ struct BundleRepr {
 
 #[derive(Debug, Error)]
 pub(crate) enum LoadError {
-    #[error("duplicate path `{path}` in bundle `{bundle}`")]
+    #[error("duplicate path `{path}` in mod `{namespace}`")]
     DuplicatePath {
-        bundle: Namespace,
+        namespace: Namespace,
         path: id::Path,
     },
 
@@ -118,18 +115,18 @@ pub(crate) enum LoadError {
 
 #[cfg(test)]
 mod tests {
-    use super::{Bundle, LoadError};
+    use super::{Mod as Mod, LoadError};
 
-    fn load(bundle_string: &str) -> Result<Bundle, LoadError> {
+    fn load(mod_toml: &str) -> Result<Mod, LoadError> {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("bundle.toml");
-        std::fs::write(&path, bundle_string).unwrap();
-        Bundle::load(&path)
+        let path = dir.path().join("mod.toml");
+        std::fs::write(&path, mod_toml).unwrap();
+        Mod::load(&path)
     }
 
-    fn bundle(body: &str) -> String {
+    fn mod_toml(body: &str) -> String {
         format!(r#"
-            [bundle]
+            [mod]
             namespace = "pawsh-test"
             name = "Pawsh Test"
 
@@ -160,27 +157,27 @@ mod tests {
     #[test]
     fn rejects_duplicate_helper_paths() {
         let helper = helper("kitten");
-        let error = load(&bundle(&format!("{helper}{helper}"))).unwrap_err();
+        let error = load(&mod_toml(&format!("{helper}{helper}"))).unwrap_err();
         assert!(matches!(error, LoadError::DuplicatePath { .. }));
     }
 
     #[test]
     fn rejects_duplicate_upgrade_paths() {
         let upgrade = upgrade("warmer-mittens");
-        let error = load(&bundle(&format!("{upgrade}{upgrade}"))).unwrap_err();
+        let error = load(&mod_toml(&format!("{upgrade}{upgrade}"))).unwrap_err();
         assert!(matches!(error, LoadError::DuplicatePath { .. }));
     }
 
     #[test]
     fn helpers_and_upgrades_share_one_path_space() {
         let body = format!("{}{}", helper("same-path"), upgrade("same-path"));
-        let error = load(&bundle(&body)).unwrap_err();
+        let error = load(&mod_toml(&body)).unwrap_err();
         assert!(matches!(error, LoadError::DuplicatePath { .. }));
     }
 
     #[test]
     fn accepts_distinct_paths() {
         let body = format!("{}{}", helper("kitten"), upgrade("warmer-mittens"));
-        assert!(load(&bundle(&body)).is_ok());
+        assert!(load(&mod_toml(&body)).is_ok());
     }
 }

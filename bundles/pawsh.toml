@@ -1,4 +1,4 @@
-[bundle]
+[mod]
 namespace = "pawsh"
 name = "Pawsh"
 description = "Everything you need to turn a few kittens into a purring empire."

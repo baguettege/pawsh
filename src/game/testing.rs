@@ -2,7 +2,7 @@ use crate::decimal::Decimal;
 use super::{paws::Paws, content::Content, save::{Save, Metadata}};
 use std::num::NonZeroU32;
 
-/// Creates a [`Content`] with a single bundle `test` containing `items`.
+/// Creates a [`Content`] with a single mod `test` containing `items`.
 /// 
 /// `items` is the TOML for helpers and upgrades.
 /// 
@@ -13,7 +13,7 @@ use std::num::NonZeroU32;
 pub(super) fn content_with(items: &str) -> Content {
     let dir = tempfile::tempdir().unwrap();
     let toml = format!(r#"
-        [bundle]
+        [mod]
         namespace = "test"
         name = "Test"
         

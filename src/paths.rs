@@ -68,7 +68,7 @@ impl Paths {
             self.data_dir().to_owned(),
             self.state_dir().to_owned(),
             self.saves_dir(),
-            self.bundles_dir(),
+            self.mods_dir(),
             self.logs_dir(),
         ]
     }
@@ -101,13 +101,8 @@ impl Paths {
     }
 
     #[must_use]
-    pub fn bundles_dir(&self) -> PathBuf {
-        self.data_dir().join("bundles")
-    }
-
-    #[must_use]
-    pub fn builtin_bundle_file(&self) -> PathBuf {
-        self.bundles_dir().join("pawsh.toml")
+    pub fn mods_dir(&self) -> PathBuf {
+        self.data_dir().join("mods")
     }
 
     #[must_use]

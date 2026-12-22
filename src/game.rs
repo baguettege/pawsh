@@ -4,7 +4,7 @@ pub(crate) mod paws;
 pub(crate) mod view;
 pub(crate) mod helper;
 pub(crate) mod upgrade;
-pub(crate) mod bundle;
+pub(crate) mod mods;
 pub(crate) mod config;
 pub(crate) mod content;
 pub(crate) mod save;
@@ -45,7 +45,7 @@ impl Game {
     ///
     /// # Errors
     ///
-    /// Returns [`Err`] if `save` owns a helper or upgrade that no loaded bundle provides.
+    /// Returns [`Err`] if `save` owns a helper or upgrade that no loaded mod provides.
     pub fn new(config: Config, content: Content, save: Save) -> Result<Self, NewError> {
         let (metadata, state) = State::from_save(save);
 

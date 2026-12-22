@@ -1,5 +1,5 @@
 use super::Context;
-use crate::cli::bundle::{Command, View};
+use crate::cli::mods::{Command, View};
 use miette::Result;
 
 pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result<()> {

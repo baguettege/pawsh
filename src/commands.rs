@@ -1,5 +1,5 @@
 mod save;
-mod bundle;
+mod mods;
 
 use crate::{
     cli::Command,
@@ -16,7 +16,7 @@ pub(crate) fn run(command: Command, paths: &Paths) -> Result<()> {
     match command {
         Command::Paths => self::paths(&ctx),
         Command::Save(command) => save::run(command, &ctx),
-        Command::Bundle(command) => bundle::run(command, &ctx),
+        Command::Mod(command) => mods::run(command, &ctx),
     }
 }
 
@@ -67,7 +67,7 @@ fn paths(ctx: &Context<'_>) -> Result<()> {
     writeln!(out).into_diagnostic()?;
     write_path(&mut out, "config", &paths.config_file())?;
     write_path(&mut out, "saves", &paths.saves_dir())?;
-    write_path(&mut out, "bundles", &paths.bundles_dir())?;
+    write_path(&mut out, "mods", &paths.mods_dir())?;
     write_path(&mut out, "logs", &paths.logs_dir())?;
     write_path(&mut out, "latest save", &paths.latest_save_file())?;
 

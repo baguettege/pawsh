@@ -17,7 +17,7 @@ pub(crate) struct Cli {
     )]
     pub config_dir: Option<PathBuf>,
 
-    /// Override where saves and bundles are stored.
+    /// Override where saves and mods are stored.
     /// 
     /// Defaults to the platform's standard data directory.
     #[arg(
@@ -48,14 +48,14 @@ pub(crate) struct Cli {
 
 #[derive(Debug, Clone, Subcommand)]
 pub(crate) enum Command {
-    /// Show where pawsh stores its files.
+    /// View where pawsh stores its files.
     Paths,
 
     #[command(subcommand)]
     Save(save::Command),
 
     #[command(subcommand)]
-    Bundle(bundle::Command),
+    Mod(mods::Command),
 }
 
 pub(crate) mod save {
@@ -120,22 +120,22 @@ pub(crate) mod save {
     }
 }
 
-pub(crate) mod bundle {
+pub(crate) mod mods {
     use crate::game::id::Namespace;
     use clap::{Subcommand, Args};
 
-    /// Manage bundles.
+    /// Manage mods
     #[derive(Debug, Clone, Subcommand)]
     pub(crate) enum Command {
         View(View),
     }
 
-    /// View bundles.
+    /// View mods.
     ///
-    /// Views all bundles if none are specified.
+    /// Views all mods if none are specified.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct View {
-        /// Namespaces of the bundles.
-        pub bundles: Vec<Namespace>,
+        /// Namespaces of the mods.
+        pub namespaces: Vec<Namespace>,
     }
 }

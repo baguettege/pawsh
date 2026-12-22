@@ -13,7 +13,7 @@ impl Game {
     /// # Errors
     /// 
     /// Returns [`Err`] if:
-    /// - no loaded bundle provides `id`
+    /// - no loaded mod provides `id`
     /// - the player cannot afford the next copy
     /// 
     /// Nothing changes on error.
@@ -40,7 +40,7 @@ impl Game {
     /// # Errors
     /// 
     /// Returns [`Err`] if:
-    /// - no loaded bundle provides `id`
+    /// - no loaded mod provides `id`
     /// - it is already bought
     /// - a requirement is not met
     /// - the player cannot afford it
