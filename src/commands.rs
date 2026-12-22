@@ -1,8 +1,5 @@
-mod warning;
-mod view;
 mod save;
 mod bundle;
-mod log;
 
 use crate::{
     cli::Command,
@@ -12,9 +9,7 @@ use crate::{
 };
 use std::{io::{self, Write as _}, cell::OnceCell};
 use color_eyre::Result;
-use dialoguer::Confirm;
 
-/// Runs `command`, using `paths`.
 pub(crate) fn run(command: Command, paths: &Paths) -> Result<()> {
     let ctx = Context::new(paths);
 
@@ -22,28 +17,9 @@ pub(crate) fn run(command: Command, paths: &Paths) -> Result<()> {
         Command::Paths => self::paths(&ctx),
         Command::Save(command) => save::run(command, &ctx),
         Command::Bundle(command) => bundle::run(command, &ctx),
-        Command::Log(command) => log::run(command, &ctx),
     }
 }
 
-fn paths(ctx: &Context<'_>) -> Result<()> {
-    let paths = ctx.paths;
-    let mut out = io::stdout().lock();
-
-    writeln!(out, "config directory: {}", paths.config_dir().display())?;
-    writeln!(out, "data directory: {}", paths.data_dir().display())?;
-    writeln!(out, "state directory: {}", paths.state_dir().display())?;
-    writeln!(out)?;
-    writeln!(out, "config: {}", paths.config_file().display())?;
-    writeln!(out, "saves: {}", paths.saves_dir().display())?;
-    writeln!(out, "bundles: {}", paths.bundles_dir().display())?;
-    writeln!(out, "logs: {}", paths.logs_dir().display())?;
-    writeln!(out, "latest save: {}", paths.latest_save_file().display())?;
-
-    Ok(())
-}
-
-/// What every command handler receives.
 #[derive(Debug)]
 struct Context<'a> {
     paths: &'a Paths,
@@ -77,14 +53,19 @@ impl<'a> Context<'a> {
     }
 }
 
-/// Asks the user to confirm `prompt`, unless `skip` is `true`.
-fn confirm(prompt: &str, skip: bool) -> Result<bool> {
-    if skip {
-        return Ok(true);
-    }
+fn paths(ctx: &Context<'_>) -> Result<()> {
+    let paths = ctx.paths;
+    let mut out = io::stdout().lock();
 
-    Ok(Confirm::new()
-        .with_prompt(prompt)
-        .default(false)
-        .interact()?)
+    writeln!(out, "config directory: {}", paths.config_dir().display())?;
+    writeln!(out, "data directory: {}", paths.data_dir().display())?;
+    writeln!(out, "state directory: {}", paths.state_dir().display())?;
+    writeln!(out)?;
+    writeln!(out, "config: {}", paths.config_file().display())?;
+    writeln!(out, "saves: {}", paths.saves_dir().display())?;
+    writeln!(out, "bundles: {}", paths.bundles_dir().display())?;
+    writeln!(out, "logs: {}", paths.logs_dir().display())?;
+    writeln!(out, "latest save: {}", paths.latest_save_file().display())?;
+
+    Ok(())
 }
