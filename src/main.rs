@@ -1,4 +1,4 @@
-//! A cat-themed idle clicker for your shell.
+//! A cat-themed incremental game for your terminal.
 
 mod cli;
 mod fs;
