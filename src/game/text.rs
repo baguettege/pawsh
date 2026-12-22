@@ -56,6 +56,7 @@ pub(crate) struct Description {
 }
 
 impl Description {
+    /// Returns an adapter which formats `self` as the first line.
     #[must_use]
     pub fn first_line(&self) -> FirstLine<'_> {
         FirstLine { line: &self.first }
