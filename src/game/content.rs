@@ -5,7 +5,7 @@ use super::{
     bundle::{self, Bundle},
 };
 use crate::fs::{self, ReadError};
-use std::collections::HashSet;
+use std::{collections::HashSet, path::Path};
 use thiserror::Error;
 
 /// All game content loaded from the bundles directory.
@@ -20,11 +20,12 @@ pub(crate) struct Content {
 impl Content {
     /// Loads every bundle in the directory at `dir`, except those whose
     /// namespace is in `disabled`.
-    pub fn load(
-        dir: impl AsRef<std::path::Path>,
-        disabled: &[Namespace],
-    ) -> Result<Self, LoadError> {
-        let mut bundles = fs::dir::read(dir, |path| Bundle::load(path))?;
+    pub fn load(dir: &Path, disabled: &[Namespace]) -> Result<Self, LoadError> {
+        let mut bundles = fs::dir::list(dir)?
+            .iter()
+            .map(|path| Bundle::load(path))
+            .collect::<Result<Vec<_>, _>>()?;
+
         let mut seen = HashSet::with_capacity(bundles.len());
 
         if let Some(duplicate) = bundles
@@ -36,7 +37,6 @@ impl Content {
         }
 
         bundles.retain(|bundle| !disabled.contains(&bundle.metadata().namespace));
-
         Ok(Content { bundles: bundles.into_boxed_slice() })
     }
 
