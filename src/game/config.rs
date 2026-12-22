@@ -1,5 +1,5 @@
 use super::{id::Namespace, paws::Notation};
-use crate::fs::{self, ReadError};
+use crate::fs;
 use std::{path::Path, num::NonZeroU64};
 use serde::Deserialize;
 
@@ -9,11 +9,11 @@ use serde::Deserialize;
 pub(crate) struct Config {
     pub notation: Notation,
     pub disabled_mods: Vec<Namespace>,
-    pub autosave: Autosave
+    pub autosave: Autosave,
 }
 
 impl Config {
-    pub fn load(path: &Path) -> Result<Self, ReadError> {
+    pub fn load(path: &Path) -> Result<Self, fs::ReadError> {
         fs::file::read_toml(path)
     }
 }

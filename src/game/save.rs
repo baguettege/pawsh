@@ -8,16 +8,16 @@ pub(crate) use self::v1::Metadata;
 
 use self::versioned::Versioned;
 use super::{view::{Layout, View}, paws::Notation};
-use crate::fs::{self, ReadError, WriteError};
+use crate::fs;
 use std::path::Path;
 use jiff::tz::TimeZone;
 
 impl Save {
-    pub fn load(path: &Path) -> Result<Self, ReadError> {
+    pub fn load(path: &Path) -> Result<Self, fs::ReadError> {
         Ok(fs::file::read_json::<Versioned>(path)?.into_latest())
     }
 
-    pub fn write(&self, path: &Path) -> Result<(), WriteError> {
+    pub fn write(&self, path: &Path) -> Result<(), fs::WriteError> {
         // Saves are small, so cloning is cheaper than maintaining a borrowed twin of `Versioned`.
         let versioned = Versioned::latest(self.clone());
         fs::file::write_json(path, &versioned)
