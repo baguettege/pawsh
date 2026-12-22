@@ -14,7 +14,7 @@ pub(crate) struct Config {
 
 impl Config {
     /// Loads the [`Config`] from the TOML file at `path`.
-    pub fn load(path: impl AsRef<Path>) -> Result<Self, ReadError> {
+    pub fn load(path: &Path) -> Result<Self, ReadError> {
         fs::file::read_toml(path)
     }
 }

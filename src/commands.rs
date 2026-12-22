@@ -42,7 +42,7 @@ impl<'a> Context<'a> {
             return Ok(config);
         }
 
-        let config = match Config::load(self.paths.config_file()) {
+        let config = match Config::load(&self.paths.config_file()) {
             Ok(config) => config,
             Err(ReadError { kind: ReadErrorKind::Io(e), .. })
                 if e.kind() == io::ErrorKind::NotFound => Config::default(),
