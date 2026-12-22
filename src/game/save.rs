@@ -2,9 +2,7 @@ mod versioned;
 mod v1;
 
 // This must only export the latest version.
-pub(crate) use self::v1::Save;
-#[allow(unused_imports, reason = "part of the latest-version API even when unused")]
-pub(crate) use self::v1::Metadata;
+pub(crate) use self::v1::{Save, Metadata};
 
 use self::versioned::Versioned;
 use super::{view::{Layout, View}, paws::Notation};
