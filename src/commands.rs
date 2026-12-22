@@ -7,8 +7,8 @@ use crate::{
     paths::Paths,
     game::config::Config,
 };
-use std::{io::{self, Write as _}, cell::OnceCell};
-use color_eyre::Result;
+use std::{io::{self, Write}, path::Path, cell::OnceCell};
+use miette::{Result, IntoDiagnostic as _};
 
 pub(crate) fn run(command: Command, paths: &Paths) -> Result<()> {
     let ctx = Context::new(paths);
@@ -46,7 +46,7 @@ impl<'a> Context<'a> {
             Ok(config) => config,
             Err(ReadError { kind: ReadErrorKind::Io(e), .. })
                 if e.kind() == io::ErrorKind::NotFound => Config::default(),
-            Err(e) => return Err(e.into()),
+            Err(e) => return Err(e).into_diagnostic(),
         };
 
         Ok(self.config.get_or_init(|| config))
@@ -54,18 +54,22 @@ impl<'a> Context<'a> {
 }
 
 fn paths(ctx: &Context<'_>) -> Result<()> {
+    fn write_path(out: &mut impl Write, label: &str, path: &Path) -> Result<()> {
+        writeln!(out, "{label}: {}", path.display()).into_diagnostic()
+    }
+
     let paths = ctx.paths;
     let mut out = io::stdout().lock();
 
-    writeln!(out, "config directory: {}", paths.config_dir().display())?;
-    writeln!(out, "data directory: {}", paths.data_dir().display())?;
-    writeln!(out, "state directory: {}", paths.state_dir().display())?;
-    writeln!(out)?;
-    writeln!(out, "config: {}", paths.config_file().display())?;
-    writeln!(out, "saves: {}", paths.saves_dir().display())?;
-    writeln!(out, "bundles: {}", paths.bundles_dir().display())?;
-    writeln!(out, "logs: {}", paths.logs_dir().display())?;
-    writeln!(out, "latest save: {}", paths.latest_save_file().display())?;
+    write_path(&mut out, "config directory", &paths.config_dir())?;
+    write_path(&mut out, "data directory", &paths.data_dir())?;
+    write_path(&mut out, "state directory", &paths.state_dir())?;
+    writeln!(out).into_diagnostic()?;
+    write_path(&mut out, "config", &paths.config_file())?;
+    write_path(&mut out, "saves", &paths.saves_dir())?;
+    write_path(&mut out, "bundles", &paths.bundles_dir())?;
+    write_path(&mut out, "logs", &paths.logs_dir())?;
+    write_path(&mut out, "latest save", &paths.latest_save_file())?;
 
     Ok(())
 }

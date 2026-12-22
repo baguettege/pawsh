@@ -1,8 +1,8 @@
 use super::Context;
 use crate::cli::save::{Command, Play, New, Delete, Rename, View};
-use color_eyre::Result;
+use miette::Result;
 
-pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result {
+pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result<()> {
     match command {
         Command::Play(command) => play(command, ctx),
         Command::New(command) => new(command, ctx),
@@ -12,22 +12,22 @@ pub(super) fn run(command: Command, ctx: &Context<'_>) -> Result {
     }
 }
 
-fn play(command: Play, ctx: &Context<'_>) -> Result {
+fn play(command: Play, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn new(command: New, ctx: &Context<'_>) -> Result {
+fn new(command: New, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn delete(command: Delete, ctx: &Context<'_>) -> Result {
+fn delete(command: Delete, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn rename(command: Rename, ctx: &Context<'_>) -> Result {
+fn rename(command: Rename, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
 
-fn view(command: View, ctx: &Context<'_>) -> Result {
+fn view(command: View, ctx: &Context<'_>) -> Result<()> {
     Ok(())
 }
