@@ -75,3 +75,20 @@ pub(crate) struct RemoveError {
     pub source: io::Error,
     pub file: PathBuf,
 }
+
+/// Renames the file at `from` to `to`.
+pub(crate) fn rename(from: &Path, to: &Path) -> Result<(), RenameError> {
+    // This function technically works for directories as well, but currently we do not
+    // need to rename directories.
+    fs::rename(from, to)
+        .map_err(|source| RenameError { source, from: from.to_owned(), to: to.to_owned() })
+}
+
+#[derive(Debug, Error)]
+#[error("failed to rename `{from}` to `{to}`")]
+pub(crate) struct RenameError {
+    #[source]
+    pub source: io::Error,
+    pub from: PathBuf,
+    pub to: PathBuf,
+}
