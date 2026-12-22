@@ -65,15 +65,15 @@ fn write_atomic(path: &Path, buf: &[u8]) -> io::Result<()> {
 /// Removes `path` from the filesystem.
 pub(crate) fn remove(path: &Path) -> Result<(), RemoveError> {
     fs::remove_file(path)
-        .map_err(|source| RemoveError { source, file: path.to_owned() })
+        .map_err(|source| RemoveError { source, path: path.to_owned() })
 }
 
 #[derive(Debug, Error)]
-#[error("failed to remove file `{}`: {source}", file.display())]
+#[error("failed to remove file `{path}`: {source}")]
 pub(crate) struct RemoveError {
     #[source]
     pub source: io::Error,
-    pub file: PathBuf,
+    pub path: PathBuf,
 }
 
 /// Renames the file at `from` to `to`.
