@@ -1,5 +1,5 @@
 use crate::decimal::Decimal;
-use super::{paws::Paws, content::Content, save::{Save, Metadata}};
+use super::{paws::Paws, content::Content, save::Save};
 use std::num::NonZeroU32;
 
 /// Creates a [`Content`] with a single mod `test` containing `items`.
@@ -34,12 +34,7 @@ pub(super) fn content_with(items: &str) -> Content {
 /// - `owned` is zero
 #[track_caller]
 pub(super) fn save_with(paws: f64, helpers: &[(&str, u32)], upgrades: &[&str]) -> Save {
-    let metadata = Metadata {
-        name: "test".parse().unwrap(),
-        created_at: "2026-01-01T00:00:00Z".parse().unwrap(),
-        last_played_at: "2026-01-02T00:00:00Z".parse().unwrap(),
-    };
-    
+    let name = "test".parse().unwrap();
     let paws = Paws { amount: Decimal::from_f64(paws) };
 
     let helpers = helpers
@@ -51,5 +46,5 @@ pub(super) fn save_with(paws: f64, helpers: &[(&str, u32)], upgrades: &[&str]) -
         .map(|&id| id.parse().unwrap())
         .collect();
 
-    Save { metadata, paws, helpers, upgrades }
+    Save { name, paws, helpers, upgrades }
 }

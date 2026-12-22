@@ -1,18 +1,11 @@
-use super::{Game, config::Autosave, save::{Save, Metadata}};
+use super::{Game, config::Autosave, save::Save};
 use std::time::Duration;
-use jiff::Timestamp;
 
 impl Game {
-    /// Returns a [`Save`] of the current progress, with
-    /// [`last_played_at`](Metadata::last_played_at) set to `now`.
+    /// Returns a [`Save`] of the current progress.
     #[must_use]
-    pub fn to_save(&self, now: Timestamp) -> Save {
-        let metadata = Metadata {
-            last_played_at: now,
-            ..self.metadata.clone()
-        };
-
-        self.state.to_save(metadata)
+    pub fn to_save(&self) -> Save {
+        self.state.to_save(self.save_name.clone())
     }
 
     #[must_use]

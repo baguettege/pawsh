@@ -1,4 +1,4 @@
-use super::{id::Id, paws::Paws, save::{Save, Metadata}};
+use super::{id::Id, text::Name, paws::Paws, save::Save};
 use std::{collections::{BTreeMap, BTreeSet}, num::NonZeroU32};
 
 /// A player's progress in a running game.
@@ -12,18 +12,18 @@ pub(super) struct State {
 }
 
 impl State {
-    /// Splits `save` into its [`Metadata`] and the progress it recorded.
+    /// Splits `save` into its [`Name`] and the progress it recorded.
     #[must_use]
-    pub fn from_save(save: Save) -> (Metadata, Self) {
-        let Save { metadata, paws, helpers, upgrades } = save;
-        (metadata, Self { paws, helpers, upgrades })
+    pub fn from_save(save: Save) -> (Name, Self) {
+        let Save { name, paws, helpers, upgrades } = save;
+        (name, Self { paws, helpers, upgrades })
     }
 
-    /// Builds a [`Save`] from this state, with the given `metadata`.
+    /// Builds a [`Save`] from this state, with the given `name`.
     #[must_use]
-    pub fn to_save(&self, metadata: Metadata) -> Save {
+    pub fn to_save(&self, name: Name) -> Save {
         Save {
-            metadata,
+            name,
             paws: self.paws,
             helpers: self.helpers.clone(),
             upgrades: self.upgrades.clone(),

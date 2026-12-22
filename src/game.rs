@@ -20,11 +20,12 @@ mod testing;
 
 use self::{
     id::Id,
+    text::Name,
     helper::Helper,
     upgrade::Upgrade,
     config::Config,
     content::Content,
-    save::{Save, Metadata},
+    save::Save,
     state::State,
 };
 use std::time::Duration;
@@ -35,7 +36,7 @@ use thiserror::Error;
 pub(crate) struct Game {
     config: Config,
     content: Content,
-    metadata: Metadata,
+    save_name: Name,
     state: State,
     since_last_save: Duration,
 }
@@ -47,7 +48,7 @@ impl Game {
     ///
     /// Returns [`Err`] if `save` owns a helper or upgrade that no loaded mod provides.
     pub fn new(config: Config, content: Content, save: Save) -> Result<Self, NewError> {
-        let (metadata, state) = State::from_save(save);
+        let (save_name, state) = State::from_save(save);
 
         for helper in state.helper_ids() {
             if content.get::<Helper>(helper).is_none() {
@@ -62,7 +63,7 @@ impl Game {
         }
 
         let since_last_save = Duration::ZERO;
-        Ok(Self { config, content, metadata, state, since_last_save })
+        Ok(Self { config, content, save_name, state, since_last_save })
     }
 }
 

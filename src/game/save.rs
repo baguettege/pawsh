@@ -2,13 +2,12 @@ mod versioned;
 mod v1;
 
 // This must only export the latest version.
-pub(crate) use self::v1::{Save, Metadata};
+pub(crate) use self::v1::Save;
 
 use self::versioned::Versioned;
 use super::{view::{Layout, View}, paws::Notation};
 use crate::fs;
 use std::path::Path;
-use jiff::tz::TimeZone;
 
 impl Save {
     pub fn load(path: &Path) -> Result<Self, fs::ReadError> {
@@ -26,26 +25,12 @@ impl View for Save {
     fn view(&self, notation: Notation) -> Layout {
         const TIME_FORMAT: &str = "%B %-d %Y at %H:%M:%S";
 
-        let metadata = &self.metadata;
-        let tz = TimeZone::system();
-
-        let created_at = metadata
-            .created_at
-            .to_zoned_datetime(tz.clone())
-            .strftime(TIME_FORMAT);
-        let last_played_at = metadata
-            .last_played_at
-            .to_zoned_datetime(tz)
-            .strftime(TIME_FORMAT);
-
         let helpers = self
             .helpers
             .iter()
             .map(|(helper, owned)| format!("{owned} × {helper}"));
 
-        Layout::new(&metadata.name)
-            .row("created", [created_at])
-            .row("last played", [last_played_at])
+        Layout::new(&self.name)
             .row("paws", [self.paws.display(notation)])
             .row("helpers", helpers)
             .row("upgrades", &self.upgrades)
@@ -55,16 +40,12 @@ impl View for Save {
 #[cfg(test)]
 mod tests {
     use crate::decimal::Decimal;
-    use super::{Save, Metadata, super::paws::Paws};
+    use super::{Save, super::paws::Paws};
     use std::{path::Path, num::NonZeroU32};
 
     fn sample_save() -> Save {
         Save {
-            metadata: Metadata {
-                name: "my-save".parse().unwrap(),
-                created_at: "2026-01-01T00:00:00Z".parse().unwrap(),
-                last_played_at: "2026-01-02T00:00:00Z".parse().unwrap(),
-            },
+            name: "my-save".parse().unwrap(),
             paws: Paws { amount: Decimal::from_f64(12.42) },
             helpers: [("pawsh:kitten".parse().unwrap(), NonZeroU32::new(3).unwrap())].into(),
             upgrades: ["pawsh:warmer-paws".parse().unwrap()].into(),
