@@ -13,12 +13,10 @@ use std::path::Path;
 use jiff::tz::TimeZone;
 
 impl Save {
-    /// Loads a [`Save`] from the JSON file at `path`, migrating it to the latest version.
     pub fn load(path: &Path) -> Result<Self, ReadError> {
         Ok(fs::file::read_json::<Versioned>(path)?.into_latest())
     }
 
-    /// Writes the save to `path`.
     pub fn write(&self, path: &Path) -> Result<(), WriteError> {
         // Saves are small, so cloning is cheaper than maintaining a borrowed twin of `Versioned`.
         let versioned = Versioned::latest(self.clone());
