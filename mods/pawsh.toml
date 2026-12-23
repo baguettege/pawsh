@@ -23,15 +23,8 @@ base_cost = 150
 paws_per_second = 5
 
 [[upgrade]]
-path = "warmer-mittens"
-name = "Warmer Mittens"
-description = "I'm running out of ideas."
-cost = 100
-effect = { type = "multiply", multiplier = 1.1, production = "clicks" }
-
-[[upgrade]]
 path = "8-minutes"
 name = "8 Minutes"
 description = "It took me 8 minutes to make this test file."
 cost = 250
-effect = { type = "multiply", multiplier = 1.5, production = { helper = "pawsh:kitten" } }
+effect = { type = "multiply", multiplier = 1.5, helper = "pawsh:kitten" }

@@ -3,17 +3,12 @@ use super::{
     id::Id,
     paws::Paws,
     helper::Helper,
-    upgrade::{Upgrade, Effect, Production},
+    upgrade::{Upgrade, Effect},
 };
 use crate::decimal::Decimal;
 use std::time::Duration;
 
 impl Game {
-    /// Adds the paws earned from one click.
-    pub fn click(&mut self) {
-        self.state.add_paws(self.paws_per_click());
-    }
-
     /// Advances the game by `elapsed` of game time.
     pub fn tick(&mut self, elapsed: Duration) {
         let produced = self.paws_per_second() * Decimal::from_f64(elapsed.as_secs_f64());
@@ -45,10 +40,8 @@ impl Game {
                 let upgrade = self.owned_upgrade(upgrade_id);
 
                 match &upgrade.effect {
-                    Effect::Multiply {
-                        multiplier: mul,
-                        production: Production::Helper(target),
-                    } if target == helper_id => multiplier *= mul.as_decimal(),
+                    Effect::Multiply { multiplier: mul, helper }
+                        if helper == helper_id => multiplier *= mul.as_decimal(),
                     Effect::Multiply { .. } => {}
                 }
             }
@@ -57,28 +50,6 @@ impl Game {
         }
         
         total
-    }
-
-    /// Returns the paws earned per click.
-    /// 
-    /// This is one paw, scaled by the multipliers of the owned upgrades that target clicks.
-    #[must_use]
-    pub fn paws_per_click(&self) -> Paws {
-        let mut multiplier = Decimal::from_f64(1.0);
-
-        for id in self.state.upgrade_ids() {
-            let upgrade = self.owned_upgrade(id);
-
-            match &upgrade.effect {
-                Effect::Multiply {
-                    multiplier: mul,
-                    production: Production::Clicks,
-                } => multiplier *= mul.as_decimal(),
-                Effect::Multiply { .. } => {}
-            }
-        }
-
-        Paws { amount: Decimal::from_f64(1.0) } * multiplier
     }
 
     /// # Panics
@@ -135,13 +106,13 @@ mod tests {
             path = "double-purr"
             name = "Double Purr"
             cost = 1
-            effect = { type = "multiply", multiplier = 2, production = { helper = "test:kitten" } }
+            effect = { type = "multiply", multiplier = 2, helper = "test:kitten" }
 
             [[upgrade]]
             path = "triple-purr"
             name = "Triple Purr"
             cost = 1
-            effect = { type = "multiply", multiplier = 3, production = { helper = "test:kitten" } }
+            effect = { type = "multiply", multiplier = 3, helper = "test:kitten" }
         "#);
         let save = save_with(
             0.0,
@@ -153,27 +124,5 @@ mod tests {
         // Kitten: 2 * 1 * 2 * 3 = 12
         // Cat: 1 * 1 = 1
         assert_eq!(game.paws_per_second(), Paws { amount: Decimal::from_f64(13.0) });
-    }
-
-    #[test]
-    fn click_multipliers_stack_multiplicatively() {
-        let content = content_with(r#"
-            [[upgrade]]
-            path = "soft-paws"
-            name = "Soft Paws"
-            cost = 1
-            effect = { type = "multiply", multiplier = 2, production = "clicks" }
-
-            [[upgrade]]
-            path = "sharp-claws"
-            name = "Sharp Claws"
-            cost = 1
-            effect = { type = "multiply", multiplier = 3, production = "clicks" }
-        "#);
-        let save = save_with(0.0, &[], &["test:soft-paws", "test:sharp-claws"]);
-        let game = Game::new(Config::default(), content, save).unwrap();
-
-        // 1 * 2 * 3 = 6
-        assert_eq!(game.paws_per_click(), Paws { amount: Decimal::from_f64(6.0) });
     }
 }

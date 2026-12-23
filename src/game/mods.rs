@@ -150,7 +150,7 @@ mod tests {
             path = "{path}"
             name = "{path}"
             cost = 100
-            effect = {{ type = "multiply", multiplier = 1.01, production = "clicks" }}
+            effect = {{ type = "multiply", multiplier = 1.01, helper = "test:test" }}
         "#)
     }
 

@@ -160,7 +160,7 @@ mod tests {
             path = "warmer-mittens"
             name = "Warmer Mittens"
             cost = 10
-            effect = { type = "multiply", multiplier = 1.01, production = "clicks" }
+            effect = { type = "multiply", multiplier = 1.01, helper = "test:kitten" }
         "#);
         let save = save_with(5.0, &[], &[]);
 

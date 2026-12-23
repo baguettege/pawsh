@@ -1,4 +1,4 @@
-use super::super::{id::Id, paws::{Paws, Notation}};
+use super::super::{id::Id, paws::Notation};
 use crate::decimal::{self, Decimal};
 use std::fmt::{self, Formatter};
 use serde::Deserialize;
@@ -7,10 +7,10 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "type", rename_all = "kebab-case", deny_unknown_fields)]
 pub(crate) enum Effect {
-    /// Multiplies the paws produced by `production` by `multiplier`.
+    /// Multiplies the paws produced by `helper` by `multiplier`.
     Multiply {
         multiplier: Multiplier,
-        production: Production,
+        helper: Id,
     },
 }
 
@@ -34,20 +34,9 @@ pub(crate) struct Display<'a> {
 impl fmt::Display for Display<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.effect {
-            Effect::Multiply { multiplier, production } => match production {
-                Production::Clicks => write!(f, "{multiplier} paws from clicks"),
-                Production::Helper(helper) => write!(f, "{multiplier} paws from {helper}"),
-            }
+            Effect::Multiply { multiplier, helper } => write!(f, "{multiplier} paws from {helper}"),
         }
     }
-}
-
-/// A source of paws that an [`Effect`] can apply to.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub(crate) enum Production {
-    Clicks,
-    Helper(Id),
 }
 
 /// A number that production is multiplied by.

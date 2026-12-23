@@ -15,11 +15,9 @@ pub(crate) enum Requirement {
 
 impl Requirement {
     /// Returns an adapter that formats `self` as a short, single-line
-    /// description, such as `owns 5 of pawsh:kitten`.
-    ///
-    /// `notation` controls how [`Paws`] amounts are formatted.
+    /// description, such as `own 5 of pawsh:kitten`.
     pub fn display(&self, notation: Notation) -> Display<'_> {
-        Display { requirement: self, notation }
+        Display { requirement: self, _notation: notation }
     }
 }
 
@@ -27,7 +25,10 @@ impl Requirement {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Display<'a> {
     requirement: &'a Requirement,
-    notation: Notation,
+
+    // Keep this to not change the signature of `Requirement::display`, so we can easily
+    // add new requirements later.
+    _notation: Notation,
 }
 
 impl fmt::Display for Display<'_> {
