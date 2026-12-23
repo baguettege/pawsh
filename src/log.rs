@@ -14,7 +14,7 @@ use tracing_subscriber::EnvFilter;
 /// # Panics
 /// 
 /// Panics if a global tracing subscriber is already set.
-pub(crate) fn init(dir: impl AsRef<Path>) -> Result<WorkerGuard, InitError> {
+pub(crate) fn init(dir: &Path) -> Result<WorkerGuard, InitError> {
     let started = Timestamp::now().strftime("%Y%m%dT%H%M%S");
 
     let appender = RollingFileAppender::builder()
