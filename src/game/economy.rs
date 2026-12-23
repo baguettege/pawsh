@@ -16,7 +16,7 @@ impl Game {
 
     /// Advances the game by `elapsed` of game time.
     pub fn tick(&mut self, elapsed: Duration) {
-        let produced = self.paws_per_second() * Decimal::new(elapsed.as_secs_f64(), 0);
+        let produced = self.paws_per_second() * Decimal::from_f64(elapsed.as_secs_f64());
         self.state.add_paws(produced);
         self.since_last_save += elapsed;
     }
