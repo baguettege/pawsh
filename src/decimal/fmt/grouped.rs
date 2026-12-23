@@ -46,7 +46,7 @@ mod tests {
     #[test]
     fn falls_back_to_scientific() {
         for exponent in [-4, 21] {
-            let value = Decimal::new(1.0, exponent);
+            let value = Decimal::pow10(exponent);
 
             assert_eq!(
                 value.with_notation(Notation::Grouped).to_string(),

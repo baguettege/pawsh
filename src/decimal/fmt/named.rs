@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn falls_back_to_grouped_below_one_thousand() {
-        let value = Decimal::new(1.0, 2);
+        let value = Decimal::pow10(2);
 
         assert_eq!(
             value.with_notation(Notation::Named).to_string(),
@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn falls_back_to_scientific_when_out_of_names() {
-        let value = Decimal::new(1.0, 3003);
+        let value = Decimal::pow10(3003);
 
         assert_eq!(
             value.with_notation(Notation::Named).to_string(),
@@ -182,7 +182,7 @@ mod tests {
     #[test]
     fn switches_names_every_three_exponents() {
         fn to_string(exponent: i64) -> String {
-            Decimal::new(1.0, exponent)
+            Decimal::pow10(exponent)
                 .with_notation(Notation::Named)
                 .to_string()
         }
