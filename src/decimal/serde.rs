@@ -26,7 +26,7 @@ impl de::Visitor<'_> for DeVisitor {
     type Value = Decimal;
 
     fn expecting(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        f.write_str("a finite, non-negative number, or a string in scientific notation")
+        f.write_str("a finite, nonnegative number, or a string in scientific notation")
     }
 
     fn visit_str<E>(self, s: &str) -> Result<Self::Value, E>

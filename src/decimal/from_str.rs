@@ -1,4 +1,4 @@
-use super::Decimal;
+use super::{Decimal, NormalizeError};
 use std::{str::FromStr, num::IntErrorKind};
 use thiserror::Error;
 
@@ -13,7 +13,7 @@ impl FromStr for Decimal {
         let significand = parse_significand(significand)?;
         let exponent = parse_exponent(exponent)?;
 
-        Ok(Self::new(significand, exponent))
+        Ok(Self::normalize(significand, exponent)?)
     }
 }
 
@@ -81,6 +81,9 @@ pub(crate) enum ParseError {
 
     #[error(transparent)]
     Exponent(#[from] ParseExponentError),
+
+    #[error(transparent)]
+    Normalize(#[from] NormalizeError),
 }
 
 #[derive(Debug, PartialEq, Eq, Error)]

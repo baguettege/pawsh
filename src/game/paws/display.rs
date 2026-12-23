@@ -23,15 +23,19 @@ impl fmt::Display for Display {
         let amount = self.paws.amount;
 
         let notation = match self.notation {
-            Notation::Auto => match amount.exponent() {
-                ..6 => decimal::Notation::Grouped,
-                6..3003 => decimal::Notation::Named,
-                3003.. => decimal::Notation::Scientific,
+            Notation::Auto => {
+                if amount < Decimal::pow10(6) {
+                    decimal::Notation::Grouped
+                } else if amount < Decimal::pow10(3003) {
+                    decimal::Notation::Named
+                } else {
+                    decimal::Notation::Scientific
+                }
             }
             Notation::Manual(notation) => notation,
         };
 
-        let unit = if amount == Decimal::ONE {
+        let unit = if amount == Decimal::from_f64(1.0) {
             "paw"
         } else {
             "paws"

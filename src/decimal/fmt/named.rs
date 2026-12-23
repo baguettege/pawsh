@@ -10,7 +10,8 @@ pub(super) fn format(value: Decimal, f: &mut Formatter<'_>) -> fmt::Result {
         return scientific::format(value, f);
     }
 
-    let significand = value.significand.shifted(value.exponent % 3);
+    let shift_places = i8::try_from(value.exponent % 3).expect("`% 3` gives a value in `0..3`");
+    let significand = value.significand.shifted(shift_places);
     let scale_name = scale_name(value.exponent);
 
     write!(f, "{significand} {scale_name}")

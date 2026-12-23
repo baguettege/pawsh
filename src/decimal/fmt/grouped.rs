@@ -3,7 +3,10 @@ use std::fmt::{self, Formatter, Write as _};
 
 pub(super) fn format(value: Decimal, f: &mut Formatter<'_>) -> fmt::Result {
     match value.exponent {
-        places @ -3..3 => return write!(f, "{}", value.significand.shifted(places)),
+        shift_places @ -3..3 => {
+            let shift_places = i8::try_from(shift_places).expect("`shift_places` is in `-3..3`");
+            return write!(f, "{}", value.significand.shifted(shift_places));
+        }
         3..21 => {}
         _ => return scientific::format(value, f),
     }
