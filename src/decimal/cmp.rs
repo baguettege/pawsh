@@ -31,3 +31,35 @@ impl PartialEq for Decimal {
         self.cmp(other) == Ordering::Equal
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Decimal;
+    use std::cmp::Ordering;
+
+    fn assert_ordered(smaller: Decimal, bigger: Decimal) {
+        assert_eq!(smaller.cmp(&bigger), Ordering::Less);
+        assert_eq!(bigger.cmp(&smaller), Ordering::Greater);
+    }
+
+    #[test]
+    fn zero_is_smallest() {
+        let zero = Decimal::ZERO;
+        let tiny = Decimal::new(1.0, -1000);
+        assert_ordered(zero, tiny);
+    }
+
+    #[test]
+    fn exponent_decides_before_significand() {
+        let smaller = Decimal::new(9.0, 1);
+        let bigger = Decimal::new(1.0, 5);
+        assert_ordered(smaller, bigger);
+    }
+
+    #[test]
+    fn significand_decides_when_exponents_match() {
+        let smaller = Decimal::new(2.0, 3);
+        let bigger = Decimal::new(5.0, 3);
+        assert_ordered(smaller, bigger);
+    }
+}
