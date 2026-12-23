@@ -10,7 +10,7 @@ use serde::Deserialize;
 /// A purchasable source of passive [`Paws`] income.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct Helper {
+pub(crate) struct Producer {
     pub key: Key,
     pub name: Name,
     pub description: Option<Description>,
@@ -22,7 +22,7 @@ pub(crate) struct Helper {
     pub paws_per_second: Paws,
 }
 
-impl Helper {
+impl Producer {
     /// The price of the next purchase when `owned` are already owned.
     #[must_use]
     pub fn next_cost(&self, owned: u32) -> Paws {
@@ -36,7 +36,7 @@ impl Helper {
     }
 }
 
-impl View for Helper {
+impl View for Producer {
     fn view(&self, notation: Notation) -> Layout {
         Layout::new(&self.name)
             .row("key", [&self.key])

@@ -3,14 +3,14 @@ namespace = "pawsh"
 name = "Pawsh"
 description = "Everything you need to turn a few kittens into a purring empire."
 
-[[helper]]
+[[producer]]
 key = "kitten"
 name = "Kitten"
 description = "Meow!"
 base_cost = 20
 paws_per_second = 1
 
-[[helper]]
+[[producer]]
 key = "cat-cafe"
 name = "Cat Café"
 description = """
@@ -27,4 +27,4 @@ key = "8-minutes"
 name = "8 Minutes"
 description = "It took me 8 minutes to make this test file."
 cost = 250
-effect = { type = "multiply", multiplier = 1.5, helper = "pawsh:kitten" }
+effect = { type = "multiply", multiplier = 1.5, producer = "pawsh:kitten" }

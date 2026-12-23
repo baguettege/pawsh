@@ -25,14 +25,14 @@ impl View for Save {
     fn view(&self, notation: Notation) -> Layout {
         const TIME_FORMAT: &str = "%B %-d %Y at %H:%M:%S";
 
-        let helpers = self
-            .helpers
+        let producers = self
+            .producers
             .iter()
-            .map(|(helper, owned)| format!("{owned} × {helper}"));
+            .map(|(producer, owned)| format!("{owned} × {producer}"));
 
         Layout::new(&self.name)
             .row("paws", [self.paws.display(notation)])
-            .row("helpers", helpers)
+            .row("producers", producers)
             .row("upgrades", &self.upgrades)
     }
 }
@@ -47,7 +47,7 @@ mod tests {
         Save {
             name: "my-save".parse().unwrap(),
             paws: Paws { amount: Decimal::from_f64(12.42) },
-            helpers: [("pawsh:kitten".parse().unwrap(), NonZeroU32::new(3).unwrap())].into(),
+            producers: [("pawsh:kitten".parse().unwrap(), NonZeroU32::new(3).unwrap())].into(),
             upgrades: ["pawsh:warmer-paws".parse().unwrap()].into(),
         }
     }

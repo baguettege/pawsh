@@ -11,8 +11,8 @@ pub(crate) struct Save {
     /// The current amount of paws.
     pub paws: Paws,
 
-    /// The number of copies owned of each helper.
-    pub helpers: BTreeMap<Id, NonZeroU32>,
+    /// The number of copies owned of each producer.
+    pub producers: BTreeMap<Id, NonZeroU32>,
 
     /// The upgrades that have been bought.
     pub upgrades: BTreeSet<Id>,

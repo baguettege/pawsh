@@ -2,7 +2,7 @@ use super::{
     Game,
     id::Id,
     paws::Paws,
-    helper::Helper,
+    producer::Producer,
     upgrade::{Upgrade, Effect},
 };
 use crate::decimal::Decimal;
@@ -22,17 +22,17 @@ impl Game {
         self.state.paws()
     }
 
-    /// Returns the paws produced per second by all owned helpers.
+    /// Returns the paws produced per second by all owned producers.
     /// 
-    /// Each helper contributes its base rate times the number owned, scaled by
+    /// Each producer contributes its base rate times the number owned, scaled by
     /// the multipliers of the owned upgrades that target it.
     #[must_use]
     pub fn paws_per_second(&self) -> Paws {
         let mut total = Paws { amount: Decimal::ZERO };
 
-        for helper_id in self.state.helper_ids() {
-            let helper = self.owned_helper(helper_id);
-            let owned = self.state.owned(helper_id);
+        for producer_id in self.state.producer_ids() {
+            let producer = self.owned_producer(producer_id);
+            let owned = self.state.owned(producer_id);
 
             let mut multiplier = Decimal::from_f64(1.0);
 
@@ -40,13 +40,13 @@ impl Game {
                 let upgrade = self.owned_upgrade(upgrade_id);
 
                 match &upgrade.effect {
-                    Effect::Multiply { multiplier: mul, helper }
-                        if helper == helper_id => multiplier *= mul.as_decimal(),
+                    Effect::Multiply { multiplier: mul, producer }
+                        if producer == producer_id => multiplier *= mul.as_decimal(),
                     Effect::Multiply { .. } => {}
                 }
             }
 
-            total += helper.paws_per_second * multiplier * Decimal::from_f64(f64::from(owned));
+            total += producer.paws_per_second * multiplier * Decimal::from_f64(f64::from(owned));
         }
         
         total
@@ -56,11 +56,11 @@ impl Game {
     /// 
     /// Panics if `id` is missing from `self.content`.
     #[track_caller]
-    fn owned_helper(&self, id: &Id) -> &Helper {
+    fn owned_producer(&self, id: &Id) -> &Producer {
         self.content
-            .get::<Helper>(id)
+            .get::<Producer>(id)
             .unwrap_or_else(|| panic!(
-                "owned helper `{id}` is missing from content, \
+                "owned producer `{id}` is missing from content, \
                 but `Game::new` should have rejected it"
             ))
     }
@@ -88,15 +88,15 @@ mod tests {
     use crate::decimal::Decimal;
 
     #[test]
-    fn helper_multipliers_stack_multiplicatively_and_only_affect_their_target() {
+    fn producer_multipliers_stack_multiplicatively_and_only_affect_their_target() {
         let content = content_with(r#"
-            [[helper]]
+            [[producer]]
             key = "kitten"
             name = "Kitten"
             base_cost = 10
             paws_per_second = 1
 
-            [[helper]]
+            [[producer]]
             key = "cat"
             name = "Cat"
             base_cost = 10
@@ -106,13 +106,13 @@ mod tests {
             key = "double-purr"
             name = "Double Purr"
             cost = 1
-            effect = { type = "multiply", multiplier = 2, helper = "test:kitten" }
+            effect = { type = "multiply", multiplier = 2, producer = "test:kitten" }
 
             [[upgrade]]
             key = "triple-purr"
             name = "Triple Purr"
             cost = 1
-            effect = { type = "multiply", multiplier = 3, helper = "test:kitten" }
+            effect = { type = "multiply", multiplier = 3, producer = "test:kitten" }
         "#);
         let save = save_with(
             0.0,

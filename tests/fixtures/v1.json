@@ -3,7 +3,7 @@
   "save": {
     "name": "my-save",
     "paws": "1.242e1",
-    "helpers": {
+    "producers": {
       "pawsh:kitten": 3
     },
     "upgrades": [

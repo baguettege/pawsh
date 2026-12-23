@@ -2,14 +2,14 @@ use super::{
     Game,
     id::{Id, Namespace},
     paws::Paws,
-    helper::Helper,
+    producer::Producer,
     upgrade::Upgrade,
 };
 
-/// A helper as shown in the shop.
+/// A producer as shown in the shop.
 #[derive(Debug, Clone)]
-pub(crate) struct AvailableHelper<'a> {
-    pub helper: &'a Helper,
+pub(crate) struct AvailableProducer<'a> {
+    pub producer: &'a Producer,
     pub namespace: &'a Namespace,
     pub owned: u32,
     pub cost: Paws,
@@ -23,18 +23,18 @@ pub(crate) struct AvailableUpgrade<'a> {
 }
 
 impl Game {
-    pub fn available_helpers(&self) -> impl Iterator<Item = AvailableHelper<'_>> {
+    pub fn available_producers(&self) -> impl Iterator<Item = AvailableProducer<'_>> {
         self.content
-            .all::<Helper>()
-            .map(|(namespace, helper)| {
+            .all::<Producer>()
+            .map(|(namespace, producer)| {
                 let id = Id {
                     namespace: namespace.clone(),
-                    key: helper.key.clone(),
+                    key: producer.key.clone(),
                 };
 
                 let owned = self.state.owned(&id);
-                let cost = helper.next_cost(owned);
-                AvailableHelper { helper, namespace, owned, cost }
+                let cost = producer.next_cost(owned);
+                AvailableProducer { producer, namespace, owned, cost }
             })
     }
 

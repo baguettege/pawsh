@@ -7,10 +7,10 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "type", rename_all = "kebab-case", deny_unknown_fields)]
 pub(crate) enum Effect {
-    /// Multiplies the paws produced by `helper` by `multiplier`.
+    /// Multiplies the paws produced by `producer` by `multiplier`.
     Multiply {
         multiplier: Multiplier,
-        helper: Id,
+        producer: Id,
     },
 }
 
@@ -34,7 +34,7 @@ pub(crate) struct Display<'a> {
 impl fmt::Display for Display<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.effect {
-            Effect::Multiply { multiplier, helper } => write!(f, "{multiplier} paws from {helper}"),
+            Effect::Multiply { multiplier, producer } => write!(f, "{multiplier} paws from {producer}"),
         }
     }
 }

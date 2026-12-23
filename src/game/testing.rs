@@ -4,11 +4,11 @@ use std::num::NonZeroU32;
 
 /// Creates a [`Content`] with a single mod `test` containing `items`.
 /// 
-/// `items` is the TOML for helpers and upgrades.
+/// `items` is the TOML for producers and upgrades.
 /// 
 /// # Panics
 /// 
-/// Panics if `items` is not a valid helper or upgrade TOML string.
+/// Panics if `items` is not a valid producer or upgrade TOML string.
 #[track_caller]
 pub(super) fn content_with(items: &str) -> Content {
     let dir = tempfile::tempdir().unwrap();
@@ -24,7 +24,7 @@ pub(super) fn content_with(items: &str) -> Content {
     Content::load(dir.path(), &[]).unwrap()
 }
 
-/// Creates a new save owning `paws` with the given helpers as `(id, owned)`
+/// Creates a new save owning `paws` with the given producers as `(id, owned)`
 /// and upgrades as `id`.
 /// 
 /// # Panics
@@ -33,11 +33,11 @@ pub(super) fn content_with(items: &str) -> Content {
 /// - any `id` is not a valid [`Id`](super::id::Id)
 /// - `owned` is zero
 #[track_caller]
-pub(super) fn save_with(paws: f64, helpers: &[(&str, u32)], upgrades: &[&str]) -> Save {
+pub(super) fn save_with(paws: f64, producers: &[(&str, u32)], upgrades: &[&str]) -> Save {
     let name = "test".parse().unwrap();
     let paws = Paws { amount: Decimal::from_f64(paws) };
 
-    let helpers = helpers
+    let producers = producers
         .iter()
         .map(|&(id, owned)| (id.parse().unwrap(), NonZeroU32::new(owned).unwrap()))
         .collect();
@@ -46,5 +46,5 @@ pub(super) fn save_with(paws: f64, helpers: &[(&str, u32)], upgrades: &[&str]) -
         .map(|&id| id.parse().unwrap())
         .collect();
 
-    Save { name, paws, helpers, upgrades }
+    Save { name, paws, producers, upgrades }
 }

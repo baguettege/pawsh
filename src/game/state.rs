@@ -5,7 +5,7 @@ use std::{collections::{BTreeMap, BTreeSet}, num::NonZeroU32};
 #[derive(Debug, Clone)]
 pub(super) struct State {
     paws: Paws,
-    helpers: BTreeMap<Id, NonZeroU32>,
+    producers: BTreeMap<Id, NonZeroU32>,
     upgrades: BTreeSet<Id>,
 }
 
@@ -13,8 +13,8 @@ impl State {
     /// Creates a new [`State`] from `save` and returns its [`Name`].
     #[must_use]
     pub fn from_save(save: Save) -> (Name, Self) {
-        let Save { name, paws, helpers, upgrades } = save;
-        (name, Self { paws, helpers, upgrades })
+        let Save { name, paws, producers, upgrades } = save;
+        (name, Self { paws, producers, upgrades })
     }
 
     /// Builds a [`Save`] from this state with `name`.
@@ -23,7 +23,7 @@ impl State {
         Save {
             name,
             paws: self.paws,
-            helpers: self.helpers.clone(),
+            producers: self.producers.clone(),
             upgrades: self.upgrades.clone(),
         }
     }
@@ -35,9 +35,9 @@ impl State {
         self.paws
     }
 
-    /// Returns the [`Id`]s of the helpers owned, in sorted order.
-    pub fn helper_ids(&self) -> impl Iterator<Item = &Id> {
-        self.helpers.keys()
+    /// Returns the [`Id`]s of the producers owned, in sorted order.
+    pub fn producer_ids(&self) -> impl Iterator<Item = &Id> {
+        self.producers.keys()
     }
 
     /// Returns the [`Id`]s of the upgrades bought, in sorted order.
@@ -66,16 +66,16 @@ impl State {
     }
 
     #[must_use]
-    pub fn owned(&self, helper: &Id) -> u32 {
-        self.helpers.get(helper).map_or(0, |n| n.get())
+    pub fn owned(&self, producer: &Id) -> u32 {
+        self.producers.get(producer).map_or(0, |n| n.get())
     }
 
-    /// Records one more copy of `helper`.
+    /// Records one more copy of `producer`.
     /// 
-    /// If `helper` alrady has [`u32::MAX`] copies owned, nothing changes.
-    pub fn add_helper(&mut self, helper: Id) {
-        self.helpers
-            .entry(helper)
+    /// If `producer` alrady has [`u32::MAX`] copies owned, nothing changes.
+    pub fn add_producer(&mut self, producer: Id) {
+        self.producers
+            .entry(producer)
             .and_modify(|count| *count = count.saturating_add(1))
             .or_insert(NonZeroU32::MIN);
     }

@@ -6,9 +6,9 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "type", rename_all = "kebab-case", deny_unknown_fields)]
 pub(crate) enum Requirement {
-    /// The player owns at least `count` of `helper`.
+    /// The player owns at least `count` of `producer`.
     Owns {
-        helper: Id,
+        producer: Id,
         count: u32,
     },
 }
@@ -34,7 +34,7 @@ pub(crate) struct Display<'a> {
 impl fmt::Display for Display<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.requirement {
-            Requirement::Owns { helper, count } => write!(f, "own {count} of {helper}"),
+            Requirement::Owns { producer, count } => write!(f, "own {count} of {producer}"),
         }
     }
 }

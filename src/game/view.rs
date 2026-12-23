@@ -69,7 +69,7 @@ impl Layout {
         self
     }
 
-    /// Adds a section: a centered heading such as `==== 2 helpers =====`,
+    /// Adds a section: a centered heading such as `==== 2 producers =====`,
     /// followed by each of `items` as its own block.
     /// 
     /// The heading uses `singular` when there is exactly one item, and `plural`
@@ -219,7 +219,7 @@ mod tests {
     #[test]
     fn parts_print_in_fixed_order_regardless_of_call_order() {
         let out = layout()
-            .section("helper", "helpers", ["section"])
+            .section("producer", "producers", ["section"])
             .description(Some(&"description".parse().unwrap()))
             .row("key", ["row"])
             .to_string();
@@ -235,7 +235,7 @@ mod tests {
         let out = layout()
             .row("key", ["a", "b"])
             .description(Some(&"description".parse().unwrap()))
-            .section("helper", "helpers", ["meow"])
+            .section("producer", "producers", ["meow"])
             .to_string();
 
         assert_eq!(out, out.trim());
@@ -249,7 +249,7 @@ mod tests {
 
         let out = layout()
             .row("key", no_values())
-            .section("helper", "helpers", no_values())
+            .section("producer", "producers", no_values())
             .to_string();
 
         assert_eq!(out, layout().to_string());
@@ -257,7 +257,7 @@ mod tests {
 
     #[test]
     fn row_values_line_up_under_the_first() {
-        let row = Row::new("helpers", ["first", "second", "third"]).to_string();
+        let row = Row::new("producers", ["first", "second", "third"]).to_string();
         let lines = row.lines().collect::<Vec<_>>();
         
         let column = lines[0].find("first").unwrap();
@@ -279,16 +279,16 @@ mod tests {
     #[test]
     fn section_heading_counts_and_pluralizes_by_item_count() {
         fn heading(items: &[&str]) -> String {
-            Section::new("helper", "helpers", items.iter().copied()).heading
+            Section::new("producer", "producers", items.iter().copied()).heading
         }
 
-        assert_eq!(heading(&["a"]), "1 helper");
-        assert_eq!(heading(&["a", "b"]), "2 helpers");
+        assert_eq!(heading(&["a"]), "1 producer");
+        assert_eq!(heading(&["a", "b"]), "2 producers");
     }
 
     #[test]
     fn section_heading_is_padded_symmetrically_with_a_minimum() {
-        for title in ["a", "helpers", "a much longer heading than the minimum width"] {
+        for title in ["a", "producers", "a much longer heading than the minimum width"] {
             let section = Section::new(title, title, ["item"]).to_string();
             let line = section.lines().next().unwrap();
 

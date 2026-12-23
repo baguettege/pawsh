@@ -2,13 +2,13 @@ use super::{
     Game,
     id::Id,
     paws::{Paws, Notation},
-    helper::Helper,
+    producer::Producer,
     upgrade::{Upgrade, Requirement},
 };
 use thiserror::Error;
 
 impl Game {
-    /// Buys one more copy of the helper `id`.
+    /// Buys one more copy of the producer `id`.
     /// 
     /// # Errors
     /// 
@@ -17,20 +17,20 @@ impl Game {
     /// - the player cannot afford the next copy
     /// 
     /// Nothing changes on error.
-    pub fn buy_helper(&mut self, id: &Id) -> Result<(), BuyError> {
-        let helper = self
+    pub fn buy_producer(&mut self, id: &Id) -> Result<(), BuyError> {
+        let producer = self
             .content
-            .get::<Helper>(id)
-            .ok_or_else(|| BuyError::UnknownHelper(id.clone()))?;
+            .get::<Producer>(id)
+            .ok_or_else(|| BuyError::UnknownProducer(id.clone()))?;
         let owned = self.state.owned(id);
 
         if owned == u32::MAX {
             return Err(BuyError::MaxOwned(id.clone()));
         }
 
-        let cost = helper.next_cost(self.state.owned(id));
+        let cost = producer.next_cost(self.state.owned(id));
         self.spend(cost)?;
-        self.state.add_helper(id.clone());
+        self.state.add_producer(id.clone());
 
         Ok(())
     }
@@ -87,16 +87,16 @@ impl Game {
 
     fn meets_requirement(&self, requirement: &Requirement) -> bool {
         match requirement {
-            Requirement::Owns { helper, count } => self.state.owned(helper) >= *count,
+            Requirement::Owns { producer, count } => self.state.owned(producer) >= *count,
         }
     }
 }
 
-/// See [`Game::buy_helper`] and [`Game::buy_upgrade`].
+/// See [`Game::buy_producer`] and [`Game::buy_upgrade`].
 #[derive(Debug, Error)]
 pub(crate) enum BuyError {
-    #[error("unknown helper `{0}`")]
-    UnknownHelper(Id),
+    #[error("unknown producer `{0}`")]
+    UnknownProducer(Id),
 
     #[error("unknown upgrade `{0}`")]
     UnknownUpgrade(Id),
@@ -129,11 +129,11 @@ mod tests {
     };
 
     #[test]
-    fn failed_helper_purchase_changes_nothing() {
+    fn failed_producer_purchase_changes_nothing() {
         let id = "test:kitten".parse().unwrap();
 
         let content = content_with(r#"
-            [[helper]]
+            [[producer]]
             key = "kitten"
             name = "Kitten"
             base_cost = 10
@@ -144,7 +144,7 @@ mod tests {
         let mut game = Game::new(Config::default(), content, save).unwrap();
         let before = game.state.paws();
 
-        let error = game.buy_helper(&id).unwrap_err();
+        let error = game.buy_producer(&id).unwrap_err();
         assert!(matches!(error, BuyError::InsufficientPaws { .. }));
 
         assert_eq!(game.state.paws(), before);
@@ -160,7 +160,7 @@ mod tests {
             key = "warmer-mittens"
             name = "Warmer Mittens"
             cost = 10
-            effect = { type = "multiply", multiplier = 1.01, helper = "test:kitten" }
+            effect = { type = "multiply", multiplier = 1.01, producer = "test:kitten" }
         "#);
         let save = save_with(5.0, &[], &[]);
 

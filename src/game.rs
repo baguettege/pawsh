@@ -2,7 +2,7 @@ pub(crate) mod id;
 pub(crate) mod text;
 pub(crate) mod paws;
 pub(crate) mod view;
-pub(crate) mod helper;
+pub(crate) mod producer;
 pub(crate) mod upgrade;
 pub(crate) mod mods;
 pub(crate) mod config;
@@ -21,7 +21,7 @@ mod testing;
 use self::{
     id::Id,
     text::Name,
-    helper::Helper,
+    producer::Producer,
     upgrade::Upgrade,
     config::Config,
     content::Content,
@@ -46,13 +46,13 @@ impl Game {
     ///
     /// # Errors
     ///
-    /// Returns [`Err`] if `save` owns a helper or upgrade that no loaded mod provides.
+    /// Returns [`Err`] if `save` owns a producer or upgrade that no loaded mod provides.
     pub fn new(config: Config, content: Content, save: Save) -> Result<Self, NewError> {
         let (save_name, state) = State::from_save(save);
 
-        for helper in state.helper_ids() {
-            if content.get::<Helper>(helper).is_none() {
-                return Err(NewError::UnknownHelper(helper.clone()));
+        for producer in state.producer_ids() {
+            if content.get::<Producer>(producer).is_none() {
+                return Err(NewError::UnknownProducer(producer.clone()));
             }
         }
 
@@ -70,8 +70,8 @@ impl Game {
 /// See [`Game::new`].
 #[derive(Debug, PartialEq, Error)]
 pub(crate) enum NewError {
-    #[error("save references unknown helper `{0}`")]
-    UnknownHelper(Id),
+    #[error("save references unknown producer `{0}`")]
+    UnknownProducer(Id),
 
     #[error("save references unknown upgrade `{0}`")]
     UnknownUpgrade(Id),
@@ -82,10 +82,10 @@ mod tests {
     use super::{Game, NewError, config::Config, testing::{content_with, save_with}};
 
     #[test]
-    fn rejects_unknown_helper() {
+    fn rejects_unknown_producer() {
         let save = save_with(0.0, &[("test:unknown", 1)], &[]);
         let error = Game::new(Config::default(), content_with(""), save).unwrap_err();
-        assert_eq!(error, NewError::UnknownHelper("test:unknown".parse().unwrap()))
+        assert_eq!(error, NewError::UnknownProducer("test:unknown".parse().unwrap()))
     }
 
     #[test]
@@ -98,7 +98,7 @@ mod tests {
     #[test]
     fn accepts_owned_items_that_content_provides() {
         let content = content_with(r#"
-            [[helper]]
+            [[producer]]
             key = "kitten"
             name = "Kitten"
             base_cost = 60

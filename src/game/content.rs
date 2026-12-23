@@ -1,6 +1,6 @@
 use super::{
     id::{Id, Namespace, Key},
-    helper::Helper,
+    producer::Producer,
     upgrade::Upgrade,
     mods::{self, Mod},
 };
@@ -81,9 +81,9 @@ pub(super) trait Item: Sized {
     fn key(&self) -> &Key;
 }
 
-impl Item for Helper {
+impl Item for Producer {
     fn in_mod(m: &Mod) -> &[Self] {
-        m.helpers()
+        m.producers()
     }
 
     fn key(&self) -> &Key {
