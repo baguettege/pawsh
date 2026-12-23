@@ -1,6 +1,5 @@
 use super::{
     Game,
-    id::Id,
     paws::Paws,
     producer::Producer,
     upgrade::{Upgrade, Effect},
@@ -31,13 +30,17 @@ impl Game {
         let mut total = Paws { amount: Decimal::ZERO };
 
         for producer_id in self.state.producer_ids() {
-            let producer = self.owned_producer(producer_id);
-            let owned = self.state.owned(producer_id);
+            let Some(producer) = self.content.get::<Producer>(producer_id) else {
+                continue;
+            };
 
+            let owned = self.state.owned(producer_id);
             let mut multiplier = Decimal::from_f64(1.0);
 
             for upgrade_id in self.state.upgrade_ids() {
-                let upgrade = self.owned_upgrade(upgrade_id);
+                let Some(upgrade) = self.content.get::<Upgrade>(upgrade_id) else {
+                    continue;
+                };
 
                 match &upgrade.effect {
                     Effect::Multiply { multiplier: mul, producer }
@@ -50,32 +53,6 @@ impl Game {
         }
         
         total
-    }
-
-    /// # Panics
-    /// 
-    /// Panics if `id` is missing from `self.content`.
-    #[track_caller]
-    fn owned_producer(&self, id: &Id) -> &Producer {
-        self.content
-            .get::<Producer>(id)
-            .unwrap_or_else(|| panic!(
-                "owned producer `{id}` is missing from content, \
-                but `Game::new` should have rejected it"
-            ))
-    }
-
-    /// # Panics
-    /// 
-    /// Panics if `id` is missing from `self.content`.
-    #[track_caller]
-    fn owned_upgrade(&self, id: &Id) -> &Upgrade {
-        self.content
-            .get::<Upgrade>(id)
-            .unwrap_or_else(|| panic!(
-                "owned upgrade `{id}` is missing from content, \
-                but `Game::new` should have rejected it"
-            ))
     }
 }
 
@@ -119,7 +96,7 @@ mod tests {
             &[("test:kitten", 2), ("test:cat", 1)],
             &["test:double-purr", "test:triple-purr"],
         );
-        let game = Game::new(Config::default(), content, save).unwrap();
+        let game = Game::new(Config::default(), content, save);
 
         // Kitten: 2 * 1 * 2 * 3 = 12
         // Cat: 1 * 1 = 1

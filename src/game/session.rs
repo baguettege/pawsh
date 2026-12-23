@@ -40,7 +40,7 @@ mod tests {
             autosave: Autosave::Seconds(NonZeroU64::new(30).unwrap()),
             ..Default::default()
         };
-        let mut game = Game::new(config, content_with(""), save_with(0.0, &[], &[])).unwrap();
+        let mut game = Game::new(config, content_with(""), save_with(0.0, &[], &[]));
 
         game.tick(Duration::from_secs(29));
         assert!(!game.autosave_due());

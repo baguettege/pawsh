@@ -141,7 +141,7 @@ mod tests {
         "#);
         let save = save_with(5.0, &[], &[]);
 
-        let mut game = Game::new(Config::default(), content, save).unwrap();
+        let mut game = Game::new(Config::default(), content, save);
         let before = game.state.paws();
 
         let error = game.buy_producer(&id).unwrap_err();
@@ -164,7 +164,7 @@ mod tests {
         "#);
         let save = save_with(5.0, &[], &[]);
 
-        let mut game = Game::new(Config::default(), content, save).unwrap();
+        let mut game = Game::new(Config::default(), content, save);
         let before = game.state.paws();
 
         let error = game.buy_upgrade(&id).unwrap_err();
