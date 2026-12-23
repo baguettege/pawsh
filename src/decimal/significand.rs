@@ -34,11 +34,24 @@ impl Significand {
 #[cfg(test)]
 mod tests {
     use super::Significand;
+    use std::panic;
+
+    #[test]
+    fn normalizes_negative_zero() {
+        assert_eq!(Significand::new(-0.0).as_f64(), 0.0);
+    }
+
+    #[test]
+    fn rejects_non_finite() {
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(panic::catch_unwind(|| Significand::new(value)).is_err());
+        }
+    }
 
     #[test]
     #[should_panic = "expected significand of `0.0` or in `1.0..10.0`"]
-    fn rejects_ten() {
-        let _ = Significand::new(10.0);
+    fn rejects_negative() {
+        let _ = Significand::new(-1.0);
     }
 
     #[test]
@@ -48,7 +61,13 @@ mod tests {
     }
 
     #[test]
-    fn normalizes_negative_zero() {
-        assert_eq!(Significand::new(-0.0).as_f64(), 0.0);
+    fn accepts_one() {
+        let _ = Significand::new(1.0);
+    }
+
+    #[test]
+    #[should_panic = "expected significand of `0.0` or in `1.0..10.0`"]
+    fn rejects_ten() {
+        let _ = Significand::new(10.0);
     }
 }
