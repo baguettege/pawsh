@@ -3,21 +3,17 @@ use std::cmp::Ordering;
 
 impl Ord for Decimal {
     fn cmp(&self, other: &Self) -> Ordering {
-        match (
-            self.significand.as_f64() == 0.0,
-            other.significand.as_f64() == 0.0,
-        ) {
+        let self_significand = self.significand.as_f64();
+        let other_significand = other.significand.as_f64();
+
+        match (self_significand == 0.0, other_significand == 0.0) {
             (true, true) => Ordering::Equal,
             (true, false) => Ordering::Less,
             (false, true) => Ordering::Greater,
             (false, false) => self
                 .exponent
                 .cmp(&other.exponent)
-                .then_with(|| self
-                    .significand
-                    .as_f64()
-                    .total_cmp(&other.significand.as_f64())
-                ),
+                .then_with(|| self_significand.total_cmp(&other_significand))
         }
     }
 }
