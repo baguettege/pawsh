@@ -4,4 +4,4 @@ name = "Invalid"
 description = "Well I have to test what happens when a mod is broken don't I?"
 
 [[helper]]
-path = "uh oh!"
+key = "uh oh!"

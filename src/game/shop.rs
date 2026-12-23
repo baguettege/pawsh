@@ -134,7 +134,7 @@ mod tests {
 
         let content = content_with(r#"
             [[helper]]
-            path = "kitten"
+            key = "kitten"
             name = "Kitten"
             base_cost = 10
             paws_per_second = 1
@@ -157,7 +157,7 @@ mod tests {
 
         let content = content_with(r#"
             [[upgrade]]
-            path = "warmer-mittens"
+            key = "warmer-mittens"
             name = "Warmer Mittens"
             cost = 10
             effect = { type = "multiply", multiplier = 1.01, helper = "test:kitten" }

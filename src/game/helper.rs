@@ -1,5 +1,5 @@
 use super::{
-    id::Path,
+    id::Key,
     text::{Name, Description},
     view::{Layout, View},
     paws::{Paws, Notation},
@@ -11,7 +11,7 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Helper {
-    pub path: Path,
+    pub key: Key,
     pub name: Name,
     pub description: Option<Description>,
     
@@ -39,7 +39,7 @@ impl Helper {
 impl View for Helper {
     fn view(&self, notation: Notation) -> Layout {
         Layout::new(&self.name)
-            .row("path", [&self.path])
+            .row("key", [&self.key])
             .row("cost", [self.base_cost.display(notation)])
             .row("production", [self.paws_per_second.display(notation)])
             .description(self.description.as_ref())

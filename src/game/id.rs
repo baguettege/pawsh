@@ -9,12 +9,12 @@ use serde_with::{SerializeDisplay, DeserializeFromStr};
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, SerializeDisplay, DeserializeFromStr)]
 pub(crate) struct Id {
     pub namespace: Namespace,
-    pub path: Path,
+    pub key: Key,
 }
 
 impl Display for Id {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        write!(f, "{}:{}", self.namespace, self.path)
+        write!(f, "{}:{}", self.namespace, self.key)
     }
 }
 
@@ -22,20 +22,20 @@ impl FromStr for Id {
     type Err = ParseError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let (namespace, path) = s
+        let (namespace, key) = s
             .split_once(':')
             .ok_or(ParseError::MissingColon)?;
 
         let namespace = namespace.parse::<Namespace>()?;
-        let path = path.parse::<Path>()?;
+        let key = key.parse::<Key>()?;
 
-        Ok(Self { namespace, path })
+        Ok(Self { namespace, key })
     }
 }
 
 #[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ParseError {
-    #[error("expected {{namespace}}:{{path}}")]
+    #[error("expected {{namespace}}:{{key}}")]
     MissingColon,
 
     #[error(transparent)]
@@ -64,15 +64,15 @@ impl FromStr for Namespace {
 /// The `kitten` part of `pawsh:kitten`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
-pub(crate) struct Path(Part);
+pub(crate) struct Key(Part);
 
-impl Display for Path {
+impl Display for Key {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl FromStr for Path {
+impl FromStr for Key {
     type Err = ParsePartError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -118,7 +118,7 @@ impl FromStr for Part {
 
 #[derive(Debug, PartialEq, Eq, Error)]
 pub(crate) enum ParsePartError {
-    #[error("namespace and path must both be non-empty")]
+    #[error("namespace and key must both be non-empty")]
     Empty,
 
     #[error("character {0:?} is not allowed, expected a-z, 0-9, or '-'")]

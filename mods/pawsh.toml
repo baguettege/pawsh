@@ -4,14 +4,14 @@ name = "Pawsh"
 description = "Everything you need to turn a few kittens into a purring empire."
 
 [[helper]]
-path = "kitten"
+key = "kitten"
 name = "Kitten"
 description = "Meow!"
 base_cost = 20
 paws_per_second = 1
 
 [[helper]]
-path = "cat-cafe"
+key = "cat-cafe"
 name = "Cat Café"
 description = """
 Bunnies might be better. Thump.
@@ -23,7 +23,7 @@ base_cost = 150
 paws_per_second = 5
 
 [[upgrade]]
-path = "8-minutes"
+key = "8-minutes"
 name = "8 Minutes"
 description = "It took me 8 minutes to make this test file."
 cost = 250

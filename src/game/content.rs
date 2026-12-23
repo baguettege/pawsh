@@ -1,5 +1,5 @@
 use super::{
-    id::{self, Id, Namespace},
+    id::{Id, Namespace, Key},
     helper::Helper,
     upgrade::Upgrade,
     mods::{self, Mod},
@@ -48,7 +48,7 @@ impl Content {
 
         T::in_mod(m)
             .iter()
-            .find(|&item| item.path() == &id.path)
+            .find(|&item| item.key() == &id.key)
     }
 
     /// Returns every `T` paired with its [`Namespace`].
@@ -78,7 +78,7 @@ pub(crate) enum LoadError {
 /// A kind of item that mods provide.
 pub(super) trait Item: Sized {
     fn in_mod(m: &Mod) -> &[Self];
-    fn path(&self) -> &id::Path;
+    fn key(&self) -> &Key;
 }
 
 impl Item for Helper {
@@ -86,8 +86,8 @@ impl Item for Helper {
         m.helpers()
     }
 
-    fn path(&self) -> &id::Path {
-        &self.path
+    fn key(&self) -> &Key {
+        &self.key
     }
 }
 
@@ -96,8 +96,8 @@ impl Item for Upgrade {
         m.upgrades()
     }
 
-    fn path(&self) -> &id::Path {
-        &self.path
+    fn key(&self) -> &Key {
+        &self.key
     }
 }
 

@@ -91,25 +91,25 @@ mod tests {
     fn helper_multipliers_stack_multiplicatively_and_only_affect_their_target() {
         let content = content_with(r#"
             [[helper]]
-            path = "kitten"
+            key = "kitten"
             name = "Kitten"
             base_cost = 10
             paws_per_second = 1
 
             [[helper]]
-            path = "cat"
+            key = "cat"
             name = "Cat"
             base_cost = 10
             paws_per_second = 1
 
             [[upgrade]]
-            path = "double-purr"
+            key = "double-purr"
             name = "Double Purr"
             cost = 1
             effect = { type = "multiply", multiplier = 2, helper = "test:kitten" }
 
             [[upgrade]]
-            path = "triple-purr"
+            key = "triple-purr"
             name = "Triple Purr"
             cost = 1
             effect = { type = "multiply", multiplier = 3, helper = "test:kitten" }

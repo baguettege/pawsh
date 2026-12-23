@@ -99,7 +99,7 @@ mod tests {
     fn accepts_owned_items_that_content_provides() {
         let content = content_with(r#"
             [[helper]]
-            path = "kitten"
+            key = "kitten"
             name = "Kitten"
             base_cost = 60
             paws_per_second = 1

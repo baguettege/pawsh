@@ -1,5 +1,5 @@
 use super::{
-    id::{self, Namespace},
+    id::{Namespace, Key},
     text::{Name, Description},
     view::{Layout, View},
     paws::Notation,
@@ -7,13 +7,13 @@ use super::{
     upgrade::Upgrade,
 };
 use crate::fs::{self, ReadError};
-use std::collections::HashSet;
+use std::{path::Path, collections::HashSet};
 use thiserror::Error;
 use serde::Deserialize;
 
 /// A collection of game content.
 /// 
-/// Every [`Helper`] and [`Upgrade`] has a unique [`id::Path`].
+/// Every [`Helper`] and [`Upgrade`] has a globally unique [`Key`].
 #[derive(Debug, Clone)]
 pub(crate) struct Mod {
     metadata: Metadata,
@@ -22,20 +22,20 @@ pub(crate) struct Mod {
 }
 
 impl Mod {
-    pub fn load(path: &std::path::Path) -> Result<Self, LoadError> {
+    pub fn load(path: &Path) -> Result<Self, LoadError> {
         let ModRepr { metadata, helpers, upgrades } = fs::file::read_toml(path)?;
 
         let mut seen = HashSet::with_capacity(helpers.len() + upgrades.len());
 
         if let Some(duplicate) = helpers
             .iter()
-            .map(|helper| &helper.path)
-            .chain(upgrades.iter().map(|upgrade| &upgrade.path))
-            .find(|&path| !seen.insert(path))
+            .map(|helper| &helper.key)
+            .chain(upgrades.iter().map(|upgrade| &upgrade.key))
+            .find(|&key| !seen.insert(key))
         {
-            return Err(LoadError::DuplicatePath {
+            return Err(LoadError::DuplicateKey {
                 namespace: metadata.namespace.clone(),
-                path: duplicate.clone(),
+                key: duplicate.clone(),
             });
         }
 
@@ -103,10 +103,10 @@ struct ModRepr {
 
 #[derive(Debug, Error)]
 pub(crate) enum LoadError {
-    #[error("duplicate path `{path}` in mod `{namespace}`")]
-    DuplicatePath {
+    #[error("duplicate key `{key}` in mod `{namespace}`")]
+    DuplicateKey {
         namespace: Namespace,
-        path: id::Path,
+        key: Key,
     },
 
     #[error(transparent)]
@@ -134,49 +134,49 @@ mod tests {
         "#)
     }
 
-    fn helper(path: &str) -> String {
+    fn helper(key: &str) -> String {
         format!(r#"
             [[helper]]
-            path = "{path}"
-            name = "{path}"
+            key = "{key}"
+            name = "{key}"
             base_cost = 60
             paws_per_second = 1
         "#)
     }
 
-    fn upgrade(path: &str) -> String {
+    fn upgrade(key: &str) -> String {
         format!(r#"
             [[upgrade]]
-            path = "{path}"
-            name = "{path}"
+            key = "{key}"
+            name = "{key}"
             cost = 100
             effect = {{ type = "multiply", multiplier = 1.01, helper = "test:test" }}
         "#)
     }
 
     #[test]
-    fn rejects_duplicate_helper_paths() {
+    fn rejects_duplicate_helper_keys() {
         let helper = helper("kitten");
         let error = load(&mod_toml(&format!("{helper}{helper}"))).unwrap_err();
-        assert!(matches!(error, LoadError::DuplicatePath { .. }));
+        assert!(matches!(error, LoadError::DuplicateKey { .. }));
     }
 
     #[test]
-    fn rejects_duplicate_upgrade_paths() {
+    fn rejects_duplicate_upgrade_keys() {
         let upgrade = upgrade("warmer-mittens");
         let error = load(&mod_toml(&format!("{upgrade}{upgrade}"))).unwrap_err();
-        assert!(matches!(error, LoadError::DuplicatePath { .. }));
+        assert!(matches!(error, LoadError::DuplicateKey { .. }));
     }
 
     #[test]
-    fn helpers_and_upgrades_share_one_path_space() {
-        let body = format!("{}{}", helper("same-path"), upgrade("same-path"));
+    fn helpers_and_upgrades_share_one_key_space() {
+        let body = format!("{}{}", helper("same-key"), upgrade("same-key"));
         let error = load(&mod_toml(&body)).unwrap_err();
-        assert!(matches!(error, LoadError::DuplicatePath { .. }));
+        assert!(matches!(error, LoadError::DuplicateKey { .. }));
     }
 
     #[test]
-    fn accepts_distinct_paths() {
+    fn accepts_distinct_keys() {
         let body = format!("{}{}", helper("kitten"), upgrade("warmer-mittens"));
         assert!(load(&mod_toml(&body)).is_ok());
     }

@@ -29,7 +29,7 @@ impl Game {
             .map(|(namespace, helper)| {
                 let id = Id {
                     namespace: namespace.clone(),
-                    path: helper.path.clone(),
+                    key: helper.key.clone(),
                 };
 
                 let owned = self.state.owned(&id);

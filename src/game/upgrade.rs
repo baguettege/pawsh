@@ -7,7 +7,7 @@ pub(crate) use self::{
 };
 
 use super::{
-    id::Path,
+    id::Key,
     text::{Name, Description},
     paws::{Paws, Notation},
     view::{Layout, View},
@@ -18,7 +18,7 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Upgrade {
-    pub path: Path,
+    pub key: Key,
     pub name: Name,
     pub description: Option<Description>,
     pub cost: Paws,
@@ -36,7 +36,7 @@ impl View for Upgrade {
             .map(|req| req.display(notation));
 
         Layout::new(&self.name)
-            .row("path", [&self.path])
+            .row("key", [&self.key])
             .row("cost", [self.cost.display(notation)])
             .row("effect", [self.effect.display(notation)])
             .row("requirements", requirements)
