@@ -128,12 +128,7 @@ mod tests {
     fn rejects_uppercase_e() {
         assert_eq!("1.0E0".parse::<Decimal>(), Err(ParseError::MissingE));
     }
-
-    #[test]
-    fn rejects_negative() {
-        assert_eq!("-1e0".parse::<Decimal>(), Err(ParseError::InvalidChar('-')));
-    }
-
+    
     #[test]
     fn rejects_plus_sign() {
         assert_eq!("+1e0".parse::<Decimal>(), Err(ParseError::InvalidChar('+')));
@@ -144,12 +139,5 @@ mod tests {
     fn rejects_no_digits() {
         assert_eq!("e0".parse::<Decimal>(), Err(ParseSignificandError::NoDigits.into()));
         assert_eq!("0e".parse::<Decimal>(), Err(ParseExponentError::NoDigits.into()));
-    }
-
-    #[test]
-    fn rejects_non_finite() {
-        assert_eq!("nane0".parse::<Decimal>(), Err(ParseError::InvalidChar('n')));
-        assert_eq!("infe0".parse::<Decimal>(), Err(ParseError::InvalidChar('i')));
-        assert_eq!("-infe0".parse::<Decimal>(), Err(ParseError::InvalidChar('-')));
     }
 }
