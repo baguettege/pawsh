@@ -48,9 +48,8 @@ impl Layout {
     /// 
     /// The row is omitted if `values` is empty.
     #[must_use]
-    pub fn row<K, V, D>(mut self, key: K, values: V) -> Self
+    pub fn row<V, D>(mut self, key: &str, values: V) -> Self
     where
-        K: Into<String>,
         V: IntoIterator<Item = D>,
         D: Display,
     {
@@ -119,13 +118,12 @@ struct Row {
 }
 
 impl Row {
-    fn new<K, V, D>(key: K, values: V) -> Self
+    fn new<V, D>(key: &str, values: V) -> Self
     where
-        K: Into<String>,
         V: IntoIterator<Item = D>,
         D: Display,
     {
-        let key = key.into();
+        let key = key.to_string();
         let values = values
             .into_iter()
             .map(|v| v.to_string())
