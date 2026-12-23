@@ -42,18 +42,21 @@ impl Display for WithNotation {
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum Notation {
     /// A significand and a power of ten, e.g. `1.23e456`.
+    /// 
+    /// This formats the significand with at most 4 digits, unlike [`Decimal::fmt`],
+    /// which formats it exactly.
     Scientific,
 
     /// Digits grouped by commas, e.g. `1,234,567`.
     /// 
     /// Values less than `1,000` show decimal places, e.g. `12.34`.
     /// 
-    /// Falls back to [`Scientific`](Self::Scientific) if the exponent is outside `-3..21`.
+    /// Falls back to [`Scientific`](Self::Scientific) if the value is outside `1e-3..1e21`.
     Grouped,
 
     /// A significand and a scale name, e.g. `1.23 sextillion`.
     /// 
-    /// Falls back to [`Grouped`](Self::Grouped) if the exponent is less than `3`, and
-    /// to [`Scientific`](Self::Scientific) if it is `3003` or above.
+    /// Falls back to [`Grouped`](Self::Grouped) if the value is less than `1e3`, and
+    /// to [`Scientific`](Self::Scientific) if it is `1e3003` or above.
     Named,
 }
