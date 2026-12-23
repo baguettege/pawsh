@@ -42,7 +42,11 @@ impl Content {
     /// Returns the `T` with the given `id`.
     #[must_use]
     pub(super) fn get<T: Item>(&self, id: &Id) -> Option<&T> {
-        T::in_mod(self.mod_by_namespace(&id.namespace)?)
+        let m = self.mods
+            .iter()
+            .find(|&m| m.metadata().namespace == id.namespace)?;
+
+        T::in_mod(m)
             .iter()
             .find(|&item| item.path() == &id.path)
     }
@@ -56,12 +60,6 @@ impl Content {
                 .iter()
                 .map(move |item| (namespace, item))
         })
-    }
-
-    fn mod_by_namespace(&self, namespace: &Namespace) -> Option<&Mod> {
-        self.mods
-            .iter()
-            .find(|&m| m.metadata().namespace == *namespace)
     }
 }
 
