@@ -33,13 +33,13 @@ impl Game {
     /// the multipliers of the owned upgrades that target it.
     #[must_use]
     pub fn paws_per_second(&self) -> Paws {
-        let mut total = Paws::ZERO;
+        let mut total = Paws { amount: Decimal::ZERO };
 
         for helper_id in self.state.helper_ids() {
             let helper = self.owned_helper(helper_id);
             let owned = self.state.owned(helper_id);
 
-            let mut multiplier = Decimal::ONE;
+            let mut multiplier = Decimal::from_f64(1.0);
 
             for upgrade_id in self.state.upgrade_ids() {
                 let upgrade = self.owned_upgrade(upgrade_id);
@@ -64,7 +64,7 @@ impl Game {
     /// This is one paw, scaled by the multipliers of the owned upgrades that target clicks.
     #[must_use]
     pub fn paws_per_click(&self) -> Paws {
-        let mut multiplier = Decimal::ONE;
+        let mut multiplier = Decimal::from_f64(1.0);
 
         for id in self.state.upgrade_ids() {
             let upgrade = self.owned_upgrade(id);
@@ -78,7 +78,7 @@ impl Game {
             }
         }
 
-        Paws { amount: Decimal::ONE } * multiplier
+        Paws { amount: Decimal::from_f64(1.0) } * multiplier
     }
 
     /// # Panics

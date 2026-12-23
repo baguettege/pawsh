@@ -10,7 +10,7 @@ impl Paws {
 
     #[must_use]
     pub fn saturating_sub(self, rhs: Self) -> Self {
-        self.checked_sub(rhs).unwrap_or(Self::ZERO)
+        self.checked_sub(rhs).unwrap_or(Self { amount: Decimal::ZERO })
     }
 }
 
