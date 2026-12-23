@@ -93,7 +93,7 @@ pub(crate) mod save {
     pub(crate) struct Delete {
         /// Names of the saves.
         #[arg(required = true)]
-        pub saves: Vec<Name>,
+        pub names: Vec<Name>,
 
         /// Skip the confirmation prompt.
         #[arg(short, long)]
@@ -115,8 +115,8 @@ pub(crate) mod save {
     /// Views all saves if none are specified.
     #[derive(Debug, Clone, Args)]
     pub(crate) struct View {
-        /// Name of the saves.
-        pub saves: Vec<Name>,
+        /// Names of the saves.
+        pub name: Vec<Name>,
     }
 }
 
