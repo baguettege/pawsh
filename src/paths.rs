@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use directories::ProjectDirs;
 
-/// The paths used by pawsh.
+/// Paths used by the application.
 #[derive(Debug, Clone)]
 #[expect(
     clippy::struct_field_names,
@@ -56,7 +56,7 @@ impl Paths {
         Some(Self { config_dir, data_dir, state_dir })
     }
 
-    /// Returns every directory pawsh uses.
+    /// Returns every directory used.
     #[must_use]
     pub fn dirs(&self) -> [PathBuf; 6] {
         [

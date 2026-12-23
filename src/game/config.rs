@@ -24,8 +24,6 @@ impl Config {
 pub(crate) enum Autosave {
     /// Save every this many seconds.
     Seconds(NonZeroU64),
-
-    /// Never save automatically.
     Off,
 }
 

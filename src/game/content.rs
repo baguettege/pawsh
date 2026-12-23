@@ -8,10 +8,9 @@ use crate::fs::{self, ReadError};
 use std::{collections::HashSet, path::Path};
 use thiserror::Error;
 
-/// All game content loaded from the mods directory.
+/// All installed mods.
 /// 
-/// Every mod has a distinct [`Namespace`], and mods are kept in sorted
-/// path order.
+/// Every mod has a distinct [`Namespace`].
 #[derive(Debug, Clone)]
 pub(crate) struct Content {
     mods: Box<[Mod]>,
@@ -40,7 +39,7 @@ impl Content {
         Ok(Content { mods: mods.into_boxed_slice() })
     }
 
-    /// Returns the `T` with the given `id`, if any loaded mod provides it.
+    /// Returns the `T` with the given `id`.
     #[must_use]
     pub(super) fn get<T: Item>(&self, id: &Id) -> Option<&T> {
         T::in_mod(self.mod_by_namespace(&id.namespace)?)
@@ -48,7 +47,7 @@ impl Content {
             .find(|&item| item.path() == &id.path)
     }
 
-    /// Returns every `T` provided by the loaded mods, paired with its [`Namespace`].
+    /// Returns every `T` paired with its [`Namespace`].
     pub(super) fn all<'a, T: Item + 'a>(&'a self) -> impl Iterator<Item = (&'a Namespace, &'a T)> {
         self.mods.iter().flat_map(|m| {
             let namespace = &m.metadata().namespace;

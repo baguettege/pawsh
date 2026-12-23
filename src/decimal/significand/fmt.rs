@@ -2,10 +2,11 @@ use super::Significand;
 use std::fmt::{self, Formatter, Display};
 
 impl Significand {
-    /// Returns an adapter that formats `self` with the decimal point moved
-    /// `places` to the right, or to the left if negative.
+    /// Returns an adapter that formats `self` with the decimal point shifted
+    /// `places` to the right if positive, or `-places` to the left if negative.
     /// 
-    /// The output is truncated to at most 4 significant digits and 3 decimal places.
+    /// The output has at most 4 digits in total, counting any leading zero before
+    /// the decimal point. Trailing zeros after the point are removed.
     /// 
     /// # Panics
     /// 
@@ -13,14 +14,15 @@ impl Significand {
     #[must_use]
     #[track_caller]
     pub fn shifted(self, places: i64) -> Shifted {
-        assert!((-3..3).contains(&places), "expected places in `-3..3`, found {places}");
+        assert!((-3..3).contains(&places), "expected `places` in `-3..3`, found {places}");
         Shifted { significand: self, places }
     }
 }
 
 impl Display for Significand {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.as_f64()) // Ignore formatter flags.
+        // Ignore formatter flags, since this should always print exactly.
+        write!(f, "{}", self.as_f64())
     }
 }
 
@@ -28,8 +30,6 @@ impl Display for Significand {
 #[derive(Debug, Clone, Copy)]
 pub(in super::super) struct Shifted {
     significand: Significand,
-
-    /// Always in `-3..3`.
     places: i64,
 }
 

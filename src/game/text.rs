@@ -2,7 +2,8 @@ use std::{fmt::{self, Formatter, Display}, str::FromStr};
 use thiserror::Error;
 use serde_with::{SerializeDisplay, DeserializeFromStr};
 
-/// A single-line, non-blank name with no surrounding whitespace or control characters.
+/// A single-line, non-blank name with no surrounding whitespace or
+/// control characters.
 #[derive(Debug, Clone, PartialEq, Eq, SerializeDisplay, DeserializeFromStr)]
 pub(crate) struct Name {
     line: Line,

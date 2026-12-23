@@ -23,7 +23,6 @@ pub(crate) struct AvailableUpgrade<'a> {
 }
 
 impl Game {
-    /// Returns the helpers in the shop.
     pub fn available_helpers(&self) -> impl Iterator<Item = AvailableHelper<'_>> {
         self.content
             .all::<Helper>()
@@ -39,7 +38,6 @@ impl Game {
             })
     }
 
-    /// Returns the upgrades in the shop.
     pub fn available_upgrades(&self) -> impl Iterator<Item = AvailableUpgrade<'_>> {
         self.content
             .all::<Upgrade>()

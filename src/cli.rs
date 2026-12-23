@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use clap::{ValueHint, Parser, Subcommand};
 
-/// A cat-themed idle clicker for your shell.
+/// A cat-themed incremental game for your terminal.
 #[derive(Debug, Clone, Parser)]
 #[command(version)]
 pub(crate) struct Cli {

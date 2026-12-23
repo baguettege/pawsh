@@ -2,8 +2,6 @@ use super::{id::Id, text::Name, paws::Paws, save::Save};
 use std::{collections::{BTreeMap, BTreeSet}, num::NonZeroU32};
 
 /// A player's progress in a running game.
-/// 
-/// This is the mutable, in-memory counterpart of [`Save`].
 #[derive(Debug, Clone)]
 pub(super) struct State {
     paws: Paws,
@@ -12,14 +10,14 @@ pub(super) struct State {
 }
 
 impl State {
-    /// Splits `save` into its [`Name`] and the progress it recorded.
+    /// Creates a new [`State`] from `save` and returns its [`Name`].
     #[must_use]
     pub fn from_save(save: Save) -> (Name, Self) {
         let Save { name, paws, helpers, upgrades } = save;
         (name, Self { paws, helpers, upgrades })
     }
 
-    /// Builds a [`Save`] from this state, with the given `name`.
+    /// Builds a [`Save`] from this state with `name`.
     #[must_use]
     pub fn to_save(&self, name: Name) -> Save {
         Save {
@@ -32,7 +30,6 @@ impl State {
 }
 
 impl State {
-    /// Returns the current paws.
     #[must_use]
     pub fn paws(&self) -> Paws {
         self.paws
@@ -50,7 +47,6 @@ impl State {
 }
 
 impl State {
-    /// Adds `amount` to the current paws.
     pub fn add_paws(&mut self, amount: Paws) {
         self.paws += amount;
     }
@@ -69,7 +65,6 @@ impl State {
         }
     }
 
-    /// Returns how many copies of `helper` are owned.
     #[must_use]
     pub fn owned(&self, helper: &Id) -> u32 {
         self.helpers.get(helper).map_or(0, |n| n.get())
@@ -77,8 +72,7 @@ impl State {
 
     /// Records one more copy of `helper`.
     /// 
-    /// This saturates: if `helper` alrady has [`u32::MAX`] copies owned,
-    /// nothing changes.
+    /// If `helper` alrady has [`u32::MAX`] copies owned, nothing changes.
     pub fn add_helper(&mut self, helper: Id) {
         self.helpers
             .entry(helper)
@@ -86,7 +80,6 @@ impl State {
             .or_insert(NonZeroU32::MIN);
     }
 
-    /// Returns whether `upgrade` is owned.
     #[must_use]
     pub fn has_upgrade(&self, upgrade: &Id) -> bool {
         self.upgrades.contains(upgrade)

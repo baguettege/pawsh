@@ -6,10 +6,7 @@ use tracing_appender::{
 };
 use tracing_subscriber::EnvFilter;
 
-/// Starts logging to a new file in `dir`, named after the current time.
-/// 
-/// Logs `info` and above from `pawsh` and `warn` and above from everything else,
-/// unless the `RUST_LOG` environment variable overrides it.
+/// Starts logging to a new file in `dir`.
 /// 
 /// # Panics
 /// 

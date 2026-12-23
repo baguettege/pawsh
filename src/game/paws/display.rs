@@ -4,7 +4,7 @@ use std::fmt::{self, Formatter};
 use serde::{Serialize, Deserialize};
 
 impl Paws {
-    /// Returns an adapter that formats `self` using the specified notation.
+    /// Returns an adapter that formats `self` using `notation`.
     #[must_use]
     pub fn display(&self, notation: Notation) -> Display {
         Display { paws: *self, notation }
@@ -45,16 +45,16 @@ impl fmt::Display for Display {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Notation {
-    /// Formats the value using a notation chosen automatically from its magnitude.
+    /// Formats the value using a notation chosen automatically from its size.
     /// 
-    /// The notation is chosen based on the exponent of the value:
-    /// - `..6`: [`Grouped`](decimal::Notation::Grouped)
-    /// - `6..3003`: [`Named`](decimal::Notation::Named)
-    /// - `3003..`: [`Scientific`](decimal::Notation::Scientific)
+    /// The notation is chosen based on value:
+    /// - `..1e6`: [`Grouped`](decimal::Notation::Grouped)
+    /// - `1e6..1e3003`: [`Named`](decimal::Notation::Named)
+    /// - `1e3003..`: [`Scientific`](decimal::Notation::Scientific)
     #[default]
     Auto,
 
-    /// Always uses the given notation, regardless of the value's magnitude.
+    /// Always uses the given notation, regardless of the value's size.
     /// 
     /// [`decimal::Notation`]'s own fallbacks still apply.
     Manual(decimal::Notation),

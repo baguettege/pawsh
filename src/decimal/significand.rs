@@ -1,6 +1,5 @@
 mod fmt;
 
-/// Either `0.0` or in `1.0..10.0`.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Significand(f64);
 
@@ -11,22 +10,19 @@ impl Significand {
     /// 
     /// # Panics
     /// 
-    /// Panics if `value` is:
-    /// - non finite
-    /// - negative
-    /// - not `0.0` and not in `1.0..10.0`
+    /// Panics if `value` is non-finite or is neither `0.0` nor in `1.0..10.0`.
     #[must_use]
     #[track_caller]
     pub const fn new(value: f64) -> Self {
         assert!(value.is_finite(), "expected finite significand");
-        assert!(value >= 0.0, "expected non-negative significand");
 
         assert!(
             value == 0.0 || (value >= 1.0 && value < 10.0),
             "expected significand of `0.0` or in `1.0..10.0`",
         );
 
-        Self(value + 0.0) // Normalize `-0.0` to `0.0`.
+        // Normalize `-0.0` to `0.0`.
+        Self(value + 0.0)
     }
 
     #[must_use]

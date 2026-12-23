@@ -4,9 +4,6 @@ use unicode_width::UnicodeWidthStr;
 
 /// A type that can be shown to the user as a detailed, multi-line view.
 pub(crate) trait View {
-    /// Builds the [`Layout`] for `self`.
-    ///
-    /// `notation` controls how [`Paws`](super::paws::Paws) amounts are formatted.
     fn view(&self, notation: Notation) -> Layout;
 }
 
@@ -25,9 +22,7 @@ impl<T: View> View for &T {
 /// 3. the description, if any
 /// 4. the sections, in the order they were added
 /// 
-/// Rows are printed on consecutive lines, and the other parts are separated
-/// by blank lines. Rows and sections with no values are omitted. Nothing is
-/// written before the first line or after the last.
+/// Nothing is written before the first line or after the last.
 #[derive(Debug, Clone)]
 pub(crate) struct Layout {
     name: String,
@@ -68,7 +63,7 @@ impl Layout {
         self
     }
 
-    /// Sets the description, which is printed as bare text after the rows.
+    /// Sets the description.
     #[must_use]
     pub fn description(mut self, description: Option<&Description>) -> Self {
         self.description = description.map(ToString::to_string);

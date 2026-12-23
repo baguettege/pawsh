@@ -2,7 +2,6 @@ use super::Decimal;
 use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign};
 
 impl Decimal {
-    /// Computes `self^n`.
     #[must_use]
     pub fn powu(self, n: u32) -> Self {
         pow(self, u64::from(n), Self::ONE)
@@ -86,16 +85,13 @@ impl MulAssign for Decimal {
     }
 }
 
-/// Returns `10^n` as an [`f64`].
-/// 
-/// Returns [`f64::INFINITY`] once the result exceeds [`f64::MAX`].
+/// Computes `10^n` as an [`f64`], returning [`f64::INFINITY`] once the result
+/// exceeds [`f64::MAX`].
 fn pow10(n: u64) -> f64 {
     pow(10.0, n, 1.0)
 }
 
-/// Returns `base^exponent` using repeated squaring.
-/// 
-/// `one` must be the multiplicative identity of `T`.
+/// Computes `base^exponent` using repeated squaring.
 fn pow<T>(mut base: T, mut exponent: u64, one: T) -> T
 where
     T: Copy + Mul<Output = T>,

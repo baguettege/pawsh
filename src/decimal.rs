@@ -9,12 +9,9 @@ pub(crate) use self::fmt::Notation;
 
 use self::significand::Significand;
 
-/// A non-negative number stored as `significand × 10^exponent`.
+/// An unsigned floating-point number with a huge exponent range.
 /// 
-/// The value is either zero (both significand and exponent are zero), or
-/// `significand` is in `1.0..10.0`. Precision is that of an [`f64`] significand.
-/// 
-/// All arithmetic saturates to the range [`ZERO`](Self::ZERO)..=[`MAX`](Self::MAX)
+/// Arithmetic saturates at [`ZERO`](Self::ZERO) and [`MAX`](Self::MAX)
 /// instead of overflowing.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Decimal {
@@ -23,13 +20,11 @@ pub(crate) struct Decimal {
 }
 
 impl Decimal {
-    /// The smallest value that can be represented, `0e0`.
     pub const ZERO: Self = Self {
         significand: Significand::new(0.0),
         exponent: 0,
     };
 
-    /// The largest value that can be represented,`9.999999999999998e9223372036854775807`.
     pub const MAX: Self = Self {
         significand: Significand::new(10f64.next_down()),
         exponent: i64::MAX,
@@ -78,8 +73,6 @@ impl Decimal {
         Self { significand: Significand::new(significand), exponent }
     }
 
-    /// Creates a value equal to `value`, with no exponent.
-    /// 
     /// # Panics
     /// 
     /// Panics if `value` is non-finite or negative.

@@ -13,7 +13,7 @@ use serde::Deserialize;
 
 /// A collection of game content.
 /// 
-/// Every [`Helper`] and [`Upgrade`] in a mod has a unique [`id::Path`].
+/// Every [`Helper`] and [`Upgrade`] has a unique [`id::Path`].
 #[derive(Debug, Clone)]
 pub(crate) struct Mod {
     metadata: Metadata,
