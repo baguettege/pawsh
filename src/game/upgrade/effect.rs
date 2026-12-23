@@ -17,8 +17,6 @@ pub(crate) enum Effect {
 impl Effect {
     /// Returns an adapter that formats `self` as a short, single-line
     /// description, such as `1.01x paws from pawsh:kitten`.
-    ///
-    /// `notation` controls how [`Paws`] amounts are formatted.
     pub fn display(&self, notation: Notation) -> Display<'_> {
         Display { effect: self, notation }
     }
