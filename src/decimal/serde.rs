@@ -80,6 +80,9 @@ mod tests {
         value: Decimal,
     }
 
+    // `rejects_non_finite` and `rejects_negative` test that it does not panic,
+    // so these are not duplicating `Significand::new`.
+
     #[test]
     fn rejects_non_finite() {
         for s in ["value = nan", "value = inf", "value = -inf"] {
