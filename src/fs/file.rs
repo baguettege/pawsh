@@ -69,7 +69,7 @@ pub(crate) fn remove(path: &Path) -> Result<(), RemoveError> {
 }
 
 #[derive(Debug, Error)]
-#[error("failed to remove file `{path}`: {source}")]
+#[error("failed to remove file `{path}`")]
 pub(crate) struct RemoveError {
     #[source]
     pub source: io::Error,
