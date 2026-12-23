@@ -4,7 +4,7 @@ use super::{
     upgrade::Upgrade,
     mods::{self, Mod},
 };
-use crate::fs::{self, ReadError};
+use crate::fs;
 use std::{collections::HashSet, path::Path};
 use thiserror::Error;
 
@@ -74,7 +74,7 @@ pub(crate) enum LoadError {
     Mod(#[from] mods::LoadError),
 
     #[error(transparent)]
-    Read(#[from] ReadError),
+    Read(#[from] fs::ReadError),
 }
 
 /// A kind of item that mods provide.
