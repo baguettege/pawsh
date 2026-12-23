@@ -20,23 +20,19 @@ impl Paths {
     /// Returns [`None`] if a default is needed but no home directory was found.
     #[must_use]
     pub fn new(
-        config_dir: Option<impl Into<PathBuf>>,
-        data_dir: Option<impl Into<PathBuf>>,
-        state_dir: Option<impl Into<PathBuf>>,
+        config_dir: Option<PathBuf>,
+        data_dir: Option<PathBuf>,
+        state_dir: Option<PathBuf>,
     ) -> Option<Self> {
-        fn resolve_dir<P, F>(
+        fn resolve_dir<D>(
             dirs: Option<&ProjectDirs>,
-            explicit: Option<P>,
-            default: F,
+            explicit: Option<PathBuf>,
+            default: D,
         ) -> Option<PathBuf>
         where
-            P: Into<PathBuf>,
-            F: FnOnce(&ProjectDirs) -> &Path,
+            D: FnOnce(&ProjectDirs) -> &Path,
         {
-            match explicit {
-                Some(dir) => Some(dir.into()),
-                None => Some(default(dirs?).to_owned()),
-            }
+            explicit.map_or_else(|| Some(default(dirs?).to_owned()), Some)
         }
 
         let dirs = ProjectDirs::from("", "", env!("CARGO_PKG_NAME"));
