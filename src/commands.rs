@@ -61,9 +61,9 @@ fn paths(ctx: &Context<'_>) -> Result<()> {
     let paths = ctx.paths;
     let mut out = io::stdout().lock();
 
-    write_path(&mut out, "config directory", &paths.config_dir())?;
-    write_path(&mut out, "data directory", &paths.data_dir())?;
-    write_path(&mut out, "state directory", &paths.state_dir())?;
+    write_path(&mut out, "config directory", paths.config_dir())?;
+    write_path(&mut out, "data directory", paths.data_dir())?;
+    write_path(&mut out, "state directory", paths.state_dir())?;
     writeln!(out).into_diagnostic()?;
     write_path(&mut out, "config", &paths.config_file())?;
     write_path(&mut out, "saves", &paths.saves_dir())?;
