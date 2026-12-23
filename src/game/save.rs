@@ -23,8 +23,6 @@ impl Save {
 
 impl View for Save {
     fn view(&self, notation: Notation) -> Layout {
-        const TIME_FORMAT: &str = "%B %-d %Y at %H:%M:%S";
-
         let producers = self
             .producers
             .iter()
